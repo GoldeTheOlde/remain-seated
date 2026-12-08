@@ -778,7 +778,7 @@ export default {
       }
       return new Response(JSON.stringify(ice), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
     }
-    if (!PAGE) PAGE = CLIENT_HTML.replace('__GTO_WORLD__', '(' + gtoWorld.toString() + ')()');
+    if (!PAGE) PAGE = CLIENT_HTML.replace('__GTO_WORLD__', () => '(' + gtoWorld.toString() + ')()');
     return new Response(PAGE, {
       headers: {
         'content-type': 'text/html; charset=utf-8',
@@ -852,19 +852,59 @@ input[type=range]{width:180px;accent-color:#a8323d}
 #deadov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,rgba(60,0,0,.1),rgba(0,0,0,.75));font:700 34px Georgia,serif;letter-spacing:.2em;color:#c14a55}
 #deadov.on{display:flex}
 #deadov small{font:13px system-ui;color:#b9a99a;letter-spacing:.1em;margin-top:8px}
+#crash{position:fixed;left:0;right:0;top:0;z-index:99;display:none;background:#5a0f18;color:#fff;padding:10px 16px;font:14px system-ui}
+#menu{justify-content:flex-start;align-items:center;padding-left:7vw;background:linear-gradient(90deg,rgba(1,0,0,.94) 0%,rgba(2,0,1,.78) 38%,rgba(2,0,1,.25) 70%,rgba(2,0,1,.55) 100%);overflow:hidden}
+.mfx{position:absolute;inset:0;pointer-events:none}
+.mgrain{position:absolute;inset:-40%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");opacity:.1;mix-blend-mode:screen;animation:grn .6s steps(6) infinite}
+@keyframes grn{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.mproj{position:absolute;inset:0;background:radial-gradient(ellipse at 78% 18%,rgba(150,20,30,.22),transparent 55%),radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85) 100%);animation:pflk 5s infinite}
+@keyframes pflk{0%,100%{opacity:1}8%{opacity:.7}9%{opacity:1}47%{opacity:.9}48%{opacity:.5}49%{opacity:1}73%{opacity:.8}}
+.perf{position:absolute;top:0;bottom:0;width:26px;background:repeating-linear-gradient(180deg,transparent 0 14px,rgba(220,200,170,.16) 14px 30px,transparent 30px 44px);opacity:.55}
+.pfl{left:14px}.pfr{right:14px}
+.mwrap{position:relative;max-width:640px}
+.mark{display:flex;gap:18px;font:11px ui-monospace,Consolas,monospace;letter-spacing:.32em;color:#8a2a33;margin-bottom:18px}
+.mark span{padding:3px 0;border-top:1px solid #4a1a20;border-bottom:1px solid #4a1a20}
+#ttl{font:700 clamp(46px,9vw,112px)/.9 Georgia,'Times New Roman',serif;letter-spacing:.08em;margin:0;text-align:left;color:#d9cbb0;text-shadow:0 0 28px rgba(150,20,30,.55),0 0 2px #000;display:flex;flex-direction:column}
+#ttl span{display:block;animation:tflk 7s infinite}
+#ttl .t2{animation-delay:-2.3s;color:#c9bba0}
+#ttl .t3{animation-delay:-4.1s;color:#b0303b;text-shadow:0 0 34px rgba(190,30,45,.7),0 0 2px #000}
+@keyframes tflk{0%,100%{opacity:1}3%{opacity:.25}4%{opacity:1}5%{opacity:.5}6%{opacity:1}55%{opacity:1}56%{opacity:.35;transform:translateX(3px)}57%{opacity:1;transform:none}}
+.msub{margin:20px 0 30px;font:12px ui-monospace,Consolas,monospace;letter-spacing:.28em;color:#8c7a70}
+.mnu{display:flex;flex-direction:column;gap:2px;max-width:430px}
+.mnu button{display:flex;align-items:baseline;gap:14px;text-align:left;background:linear-gradient(90deg,rgba(40,8,12,.55),rgba(10,3,4,.15));border:0;border-left:3px solid #4a1a20;border-radius:0;padding:12px 16px;color:#cdbfa8;font:600 17px Georgia,serif;letter-spacing:.2em;transition:.18s}
+.mnu button b{font:11px ui-monospace,Consolas,monospace;color:#6a3a40;letter-spacing:.1em}
+.mnu button span{flex:1}
+.mnu button small{font:11px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#6a5a52;opacity:0;transition:.18s}
+.mnu button:hover{background:linear-gradient(90deg,rgba(120,18,28,.6),rgba(20,4,6,.2));border-left-color:#c0303d;padding-left:28px;color:#fff;box-shadow:0 0 30px rgba(150,20,30,.25)}
+.mnu button:hover small{opacity:1}
+.annc{margin-top:30px;min-height:22px;font:italic 15px Georgia,serif;color:#9a8878;letter-spacing:.06em;transition:opacity .9s}
+.ticket{position:absolute;right:5vw;bottom:5vh;border:1px dashed #5a2a30;padding:10px 16px;text-align:right;font:11px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:#7a5a58;transform:rotate(-2deg);background:rgba(10,3,4,.5)}
+.ticket b{display:block;color:#b8a890;font-size:14px;margin-bottom:4px}
+@media(max-width:700px){#menu{padding-left:6vw}.ticket{display:none}.mark{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="gl"></canvas>
+<div id="crash"></div>
+<script>(function(){function show(m){var b=document.getElementById("crash");if(!b)return;b.style.display="block";b.textContent="The game failed to start: "+m+" Try Chrome or Edge, check your connection, then refresh.";}addEventListener("error",function(e){if(!window.__gtoReady)show(e.message||"script error.");});setTimeout(function(){if(!window.__gtoReady)show("the game files did not load.");},9000);})();</script>
 
-<div class="scr on" id="menu"><div class="panel" style="background:rgba(8,4,5,.55)">
-  <h1>PLEASE REMAIN SEATED</h1><div class="sub">THE FILM IS THE MANUAL</div>
-  <button class="big" id="bPlay">PLAY</button>
-  <button class="big" id="bMulti">MULTIPLAYER</button>
-  <button class="big" id="bSet">SETTINGS</button>
-  <button class="big" id="bCred">CREDITS</button>
-  <button class="big" id="bQuit">QUIT</button>
-</div></div>
+<div class="scr on" id="menu">
+  <div class="mfx"><i class="mgrain"></i><i class="mproj"></i><i class="perf pfl"></i><i class="perf pfr"></i></div>
+  <div class="mwrap">
+    <div class="mark"><span>ONE SHOWING ONLY</span><span>ADMIT 1-4</span><span>NO LATE ENTRY</span></div>
+    <h1 id="ttl"><span class="t1">PLEASE</span><span class="t2">REMAIN</span><span class="t3">SEATED</span></h1>
+    <div class="msub">THE LAST SCREENING &nbsp;/&nbsp; A FILM YOU WILL NOT FORGET</div>
+    <nav class="mnu">
+      <button id="bPlay"><b>01</b><span>TAKE YOUR SEAT</span><small>solo screening</small></button>
+      <button id="bMulti"><b>02</b><span>BRING COMPANY</span><small>up to four seats</small></button>
+      <button id="bSet"><b>03</b><span>PROJECTION BOOTH</span><small>settings</small></button>
+      <button id="bCred"><b>04</b><span>END CREDITS</span><small></small></button>
+      <button id="bQuit"><b>05</b><span>LEAVE</span><small>if you can</small></button>
+    </nav>
+    <div class="annc" id="annc"></div>
+  </div>
+  <div class="ticket"><b>ROW F &middot; SEAT 7</b><span>THE LISTENER IS ALREADY INSIDE</span></div>
+</div>
 
 <div class="scr" id="mp"><div class="panel" style="width:460px">
   <h2>MULTIPLAYER</h2>
@@ -937,6 +977,7 @@ import {SSAOPass} from 'three/addons/postprocessing/SSAOPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
 
+const __name = (fn) => fn; // the deploy bundler wraps functions with this helper; the browser copy of the world code needs it
 const WORLD = __GTO_WORLD__;
 
 /* ------------------------------ helpers ------------------------------ */
@@ -1481,6 +1522,15 @@ function layoutLobby(){
   const n=order.length;
   order.forEach((id,i)=>{const r=R[id];r.av.root.position.set((i-(n-1)/2)*1.6,.25,-11.6);r.av.root.rotation.y=Math.PI;r.av.pose.cr=0;});
 }
+function menuFx(){
+  const lines=['Please remain seated.','The exits are on your left.','It hears what you leave behind.','Do not leave your seat.','Thank you for attending.','Please remain seated until the film has completely finished.'];
+  const el=$('#annc');let i=0;
+  const show=()=>{el.style.opacity=0;setTimeout(()=>{el.textContent='"'+lines[i++%lines.length]+'"';el.style.opacity=1;},900);};
+  show();setInterval(show,5200);
+  const tick=f=>{if(!AC||!master)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.018;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.09);o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+.1);};
+  document.querySelectorAll('.mnu button').forEach(b=>{b.addEventListener('mouseenter',()=>tick(180));b.addEventListener('click',()=>tick(90));});
+  addEventListener('pointerdown',()=>{try{ensureAudio();}catch(e){}},{once:true});
+}
 // settings panel
 const SPEC=[['Master volume','master','range',0,1,.01],['Voice volume','voice','range',0,2,.01],['Microphone mode','micMode','select',[['ptt','Push to talk'],['vad','Voice activation'],['off','Off']]],['Voice activation sensitivity','vad','range',.005,.2,.005],['Push-to-talk key','ptt','key'],['Microphone','mic','dev','audioinput'],['Speakers','spk','dev','audiooutput'],['Mouse sensitivity','sens','range',.2,3,.05],['Field of view','fov','range',60,110,1],['Brightness','bright','range',.6,1.8,.05],['Graphics quality','gfx','select',[['low','Low'],['high','High (SSAO)'],['ultra','Ultra (SSAO, 4K shadows, 2x res)']]],['Camera head bob','bob','check'],['Show name tags','tags','check'],['Chat text size','chatSize','range',11,22,1],['Chat opacity','chatOp','range',.3,1,.05]];
 let lastGfx='';
@@ -1669,6 +1719,8 @@ function frame(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false;Voice.ptt=false;}});
 applySettings();refreshMicUI();renderChat();
+menuFx();
 frame();
+window.__gtoReady=1;
 </script>
 </body></html>`;

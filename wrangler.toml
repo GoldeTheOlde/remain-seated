@@ -1,6 +1,8 @@
 name = "gto-remain-seated"
 main = "worker.js"
 compatibility_date = "2025-01-01"
+# keep the bundle unminified: the page reuses one of the server functions in the browser
+minify = false
 
 [[durable_objects.bindings]]
 name = "ROOMS"

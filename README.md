@@ -44,6 +44,8 @@ Local test: `wrangler dev` (microphone works on http://localhost).
 ## Setup notes and dependencies
 
 - Three.js r160 is loaded from unpkg at runtime.
+- Keep `minify = false` in `wrangler.toml`: the page reuses one of the server functions in the browser.
+- If the buttons ever do nothing, a red banner at the top of the page now shows the startup error.
 - Voice uses public Google STUN. Some networks need TURN for voice to connect; see the commented block in `wrangler.toml`.
 - Durable Objects need the migration in `wrangler.toml` (SQLite-backed, works on the free plan).
 
