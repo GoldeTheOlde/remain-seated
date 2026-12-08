@@ -1,0 +1,25 @@
+name = "gto-remain-seated"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "GtoRoom"
+
+[[durable_objects.bindings]]
+name = "DIR"
+class_name = "GtoDirectory"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GtoRoom", "GtoDirectory"]
+
+# Optional: relay server for voice chat behind strict NATs / mobile networks.
+# Option A - Cloudflare Realtime TURN (set the token with: wrangler secret put TURN_KEY_API_TOKEN)
+# [vars]
+# TURN_KEY_ID = "your-turn-key-id"
+# Option B - your own TURN server
+# [vars]
+# TURN_URLS = "turn:turn.example.com:3478?transport=udp,turns:turn.example.com:443?transport=tcp"
+# TURN_USER = "user"
+# TURN_PASS = "pass"
