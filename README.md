@@ -33,7 +33,7 @@ First person, third person and second person (camera in front of you) - press V 
 | G | throw a can (distraction, 3 per run) |
 | V | change camera view |
 | T / H / Tab | chat / chat history / player list |
-| Settings | push-to-talk key is rebindable (default V, which also changes the camera view: rebind it if you use voice) |
+| B | push to talk (rebindable in Settings) |
 | M | microphone on / mute |
 | Esc | pause |
 

@@ -1543,7 +1543,7 @@ let toastT=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200);}
 
 /* ------------------------------ settings ----------------------------- */
-const DEF={master:.8,voice:1,micMode:'ptt',vad:.04,ptt:'KeyV',mic:'',spk:'',sens:1,fov:75,bright:1,gfx:'high',bob:true,tags:true,chatSize:14,chatOp:.9,name:'',look:null,
+const DEF={master:.8,voice:1,micMode:'ptt',vad:.04,ptt:'KeyB',mic:'',spk:'',sens:1,fov:75,bright:1,gfx:'high',bob:true,tags:true,chatSize:14,chatOp:.9,name:'',look:null,
   view:'fp',shake:true,calm:false,subs:true,subSize:20,subBg:true,caps:true,colour:'normal',seen:false,sub2:true};
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem('gto_s')||'{}'));}catch(e){}
