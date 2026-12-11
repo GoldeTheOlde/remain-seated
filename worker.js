@@ -1672,6 +1672,7 @@ cam.rotation.order='YXZ';scene.add(cam);
 const rt=new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4});
 const composer=new EffectComposer(renderer,rt);
 composer.addPass(new RenderPass(scene,cam));
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);if(isnan(c.r)||isnan(c.g)||isnan(c.b)||isinf(c.r)||isinf(c.g)||isinf(c.b))c=vec4(0.,0.,0.,1.);c.rgb=clamp(c.rgb,0.,40.);gl_FragColor=vec4(c.rgb,1.);}'}));
 const ssao=new SSAOPass(scene,cam,innerWidth,innerHeight);ssao.kernelRadius=.7;ssao.minDistance=.0008;ssao.maxDistance=.02;composer.addPass(ssao);
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.45,.75,.85);
 composer.addPass(bloom);
@@ -1882,7 +1883,7 @@ beam.position.copy(projPos).lerp(projTgt,.5);beam.quaternion.setFromUnitVectors(
 const dustN=240,dustPos=new Float32Array(dustN*3),dustVel=[];
 for(let i=0;i<dustN;i++){const t=Math.random();const p=projPos.clone().lerp(projTgt,t);const r=t*4.5*Math.sqrt(Math.random()),a=Math.random()*6.28;dustPos[i*3]=p.x+Math.cos(a)*r;dustPos[i*3+1]=p.y+Math.sin(a)*r*.5;dustPos[i*3+2]=p.z;dustVel.push([(Math.random()-.5)*.05,(Math.random()-.5)*.03+.01]);}
 const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
-const dustPts=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xaabbdd,size:.03,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(dustPts);
+const dustPts=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xaabbdd,size:.03,alphaMap:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c);})(),transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(dustPts);
 {const orig=ssao.render.bind(ssao);ssao.render=function(...a){const hid=[];const hide=o=>{if(o&&o.visible){o.visible=false;hid.push(o);}};hide(beam);hide(dustPts);for(const id in R){hide(R[id].tag);hide(R[id].mic3);}orig(...a);hid.forEach(o=>{o.visible=true;});};}
 
 function buildProps(){
@@ -3349,7 +3350,7 @@ const SPEC=[['Master volume','master','range',0,1,.01],['Voice volume','voice','
  ['Camera view','view','select',[['fp','First person'],['tp','Third person'],['sp','Second person (facing you)']]],['Mouse sensitivity','sens','range',.2,3,.05],['Field of view','fov','range',60,110,1],['Brightness','bright','range',.6,1.8,.05],['Graphics quality','gfx','select',[['low','Low'],['high','High (SSAO)'],['ultra','Ultra (SSAO, 4K shadows, 2x res)']]],['Camera head bob','bob','check'],['Camera shake','shake','check'],['Reduce flashing lights','calm','check'],['Show name tags','tags','check'],
  ['Subtitles','subs','check'],['Subtitle size','subSize','range',14,36,1],['Subtitle background','subBg','check'],['Sound captions (door, steps...)','caps','check'],['Colour mode','colour','select',[['normal','Normal'],['protan','Protanopia'],['deutan','Deuteranopia'],['tritan','Tritanopia'],['mono','Monochrome']]],['Chat text size','chatSize','range',11,22,1],['Chat opacity','chatOp','range',.3,1,.05]];
 let lastGfx='';
-function applyGfx(){const g=S.gfx;if(lastGfx===g)return;lastGfx=g;ssao.enabled=g!=='low';ssao.kernelRadius=g==='ultra'?1.1:.7;const sz=g==='ultra'?4096:g==='low'?1024:2048;if(spot.shadow.mapSize.x!==sz){spot.shadow.mapSize.set(sz,sz);if(spot.shadow.map){spot.shadow.map.dispose();spot.shadow.map=null;}}bloom.strength=g==='low'?.3:.45;onResize();}
+function applyGfx(){const g=S.gfx;if(lastGfx===g)return;lastGfx=g;ssao.enabled=g==='ultra';ssao.kernelRadius=g==='ultra'?1.1:.7;const sz=g==='ultra'?4096:g==='low'?1024:2048;if(spot.shadow.mapSize.x!==sz){spot.shadow.mapSize.set(sz,sz);if(spot.shadow.map){spot.shadow.map.dispose();spot.shadow.map=null;}}bloom.strength=g==='low'?.3:.45;onResize();}
 function applySettings(){
   applyGfx();
   if(master)master.gain.value=S.master;cam.fov=S.fov;cam.updateProjectionMatrix();renderer.toneMappingExposure=S.bright;

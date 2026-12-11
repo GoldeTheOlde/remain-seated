@@ -64,3 +64,9 @@ Open the worker URL in a Chromium-based browser (HTTPS is required for the micro
 ## Honest status
 
 The server logic (phases, puzzles, endings, Listener, door pathing) and the client code paths are covered by automated tests. The actual 3D rendering, film camerawork, lighting balance, performance on your GPU, real voice chat, mobile feel and speech announcements could not be viewed in the build environment, so expect to tune visuals after seeing them. If something looks wrong, tell the author what and where.
+
+## Character creator and the Listener
+
+- The lobby has a tabbed character creator (Presets, Body, Face, Eyes, Hair, Makeup, Skin, Clothes, Extras) with sliders, colours, 24 hairstyles, beards, makeup, scars, tattoos, clothing layers and accessories, three save slots, and a preview that zooms to the face on face tabs.
+- The Listener is a rigged creature served from `/entity.bin` and animated procedurally (stalk, hunt, listen, claws, jaw). The older procedural model is the fallback.
+- Ambient occlusion is only enabled on the ultra graphics setting. A sanitising pass removes NaN pixels before bloom so no black squares appear.
