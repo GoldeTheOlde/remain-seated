@@ -667,7 +667,7 @@ export class GtoRoom {
     let i = 0;
     for (const q of this.players.values()) {
       const s = WORLD.filmSeats[i++ % 4];
-      Object.assign(q, { x: s[0], z: s[1], yaw: 0, sat: true, hidden: false, a: 6, f: 0, hs: null });
+      Object.assign(q, { x: s[0], z: s[1], yaw: 0, sat: false, hidden: false, a: 0, f: 0, hs: null, lastT: now, mvT: 0 });
       seats.push({ id: q.id, x: q.x, z: q.z, yaw: 0 });
     }
     this.doors.ENT = 0; this.lock.ENT = 1;
@@ -730,7 +730,7 @@ export class GtoRoom {
     if (this.phase === 'lobby' || p.dead) return;
     const yaw = isFinite(+m.yaw) ? +m.yaw : p.yaw;
     const pitch = clampN(isFinite(+m.pitch) ? +m.pitch : 0, -1.5, 1.5);
-    if (p.sat || p.hidden || (this.phase !== 'game' && this.phase !== 'pre')) {
+    if (p.sat || p.hidden || (this.phase !== 'game' && this.phase !== 'pre' && this.phase !== 'film')) {
       p.yaw = yaw; p.pitch = pitch;
       return;
     }
@@ -2651,7 +2651,7 @@ function renderPreview(dt,t){
 // The film is the puzzle manual. It is rendered live from the real cinema by a second camera
 // into a render target that is shown on the screen. Everything below is data-driven.
 const FW=960,FH=400;
-const filmRT=new THREE.WebGLRenderTarget(FW,FH,{type:THREE.HalfFloatType,samples:0});
+let filmRT=new THREE.WebGLRenderTarget(FW,FH,{type:THREE.HalfFloatType,samples:0}),filmByte=false,filmZero=0;
 const fcam=new THREE.PerspectiveCamera(46,FW/FH,.05,80);
 const ovC=document.createElement('canvas');ovC.width=512;ovC.height=214;const ovG=ovC.getContext('2d');
 const ovTex=new THREE.CanvasTexture(ovC);ovTex.colorSpace=THREE.SRGBColorSpace;
@@ -2756,6 +2756,8 @@ function filmPass(tf,dt,t){
   const oldFog=scene.fog.density;scene.fog.density=.006;
   renderer.shadowMap.autoUpdate=false;const rt0=renderer.getRenderTarget();
   renderer.setRenderTarget(filmRT);renderer.clear();renderer.render(scene,fcam);renderer.setRenderTarget(rt0);
+  if(t-(FS.chk||0)>1.2){FS.chk=t;try{const n=32*32*4,b=filmByte?new Uint8Array(n):new Uint16Array(n);renderer.readRenderTargetPixels(filmRT,FW/2-16,FH/2-16,32,32,b);let sum=0;for(let i=0;i<n;i++)sum+=b[i];
+    if(sum===0&&tf>3){filmZero++;if(filmZero>=3){if(!filmByte){filmByte=true;filmZero=0;const old=filmRT;filmRT=new THREE.WebGLRenderTarget(FW,FH,{samples:0});screenMat.uniforms.map.value=filmRT.texture;old.dispose();screenMat.uniforms.gain.value=1.7;}else if(!FS.filmBlack){FS.filmBlack=true;toast('Film video unavailable on this device: showing captions instead.');}}}else{filmZero=0;}}catch(e){}}
   renderer.shadowMap.autoUpdate=true;scene.fog.density=oldFog;
   vis.forEach((o,i)=>{o.visible=pv[i];});fprops.visible=false;DANIEL.root.visible=false;FCRE.g.visible=false;fLamp.intensity=0;fAmb.intensity=0;
   saved.forEach(s=>{s[0].rotation.y=s[1];});
@@ -2904,8 +2906,8 @@ function onPhase(m){
     setPlayers(m.spawns,false);startPlayUI();
     addChat({n:'',m:'Take your seats before the film starts. T: chat, V: change view, E: interact.',ts:Date.now(),sc:'sys'});
   }else if(m.phase==='film'){
-    setPlayers(m.seats,true);P.yaw=0;P.pitch=-.05;sub('',0);
-    addChat({n:'',m:'Watch the film. Everything in it matters.',ts:Date.now(),sc:'sys'});
+    FS.filmBlack=false;setPlayers(m.seats,false);P.yaw=0;P.pitch=-.05;sub('',0);
+    addChat({n:'',m:'Watch the film. Everything in it matters. You are free to move around.',ts:Date.now(),sc:'sys'});
   }else if(m.phase==='trans'){
     S.seen=true;save();FS.tr={};
   }else if(m.phase==='game'){
@@ -3459,7 +3461,7 @@ canvas.addEventListener('click',()=>{if(playing()&&phase!=='end'&&!S.touch&&!loc
 /* ------------------------------ movement and camera ------------------ */
 const clock=new THREE.Clock();let netT=0,hudT=0,t=0,lastDec=-1,lastDim=-1;
 function localStep(dt){
-  const can=(phase==='pre'||phase==='game')&&(locked||S.touch)&&!chatOpen&&!paused&&!P.dead&&!P.hidden&&!P.sat;
+  const can=(phase==='pre'||phase==='game'||phase==='film')&&(locked||S.touch)&&!chatOpen&&!paused&&!P.dead&&!P.hidden&&!P.sat;
   const f=can?((keys.KeyW?1:0)-(keys.KeyS?1:0)):0,s=can?((keys.KeyD?1:0)-(keys.KeyA?1:0)):0;
   P.crouch=can&&!!keys.KeyC;
   const sprint=can&&keys.ShiftLeft&&f>0&&!P.crouch;
@@ -3528,7 +3530,8 @@ function frame(){
   if(phase==='replay'&&tf>272)exitReplay();
   if(tf>=0){
     screenMat.uniforms.mode.value=tf<271?0:3;screenMat.uniforms.glitch.value=0;
-    if(t-FS.lastRender>1/24){const prev=FS.lastRender;FS.lastRender=t;FS.cardKey=null;const info=filmPass(tf,Math.min(.1,t-prev),t);filmOverlay(tf);filmAudio(tf,Math.min(.1,t-prev),info);}
+    if(t-FS.lastRender>1/24){const prev=FS.lastRender;FS.lastRender=t;FS.cardKey=null;const info=filmPass(tf,Math.min(.1,t-prev),t);filmOverlay(tf);filmAudio(tf,Math.min(.1,t-prev),info);if(FS.filmBlack){let c='',sb='';for(const k of CAPS)if(tf>=k[0]&&tf<k[1])c=k[2];for(const k of FSUBS)if(tf>=k[0]&&tf<k[1])sb=k[2];FS.cardKey=null;cardOverlay(['THE LAST SCREENING',c,sb].filter(Boolean),'#d8d0c0');}}
+    if(FS.filmBlack)screenMat.uniforms.mode.value=tf<271?1:3;
     screenMat.uniforms.fade.value=clamp((tf-269.3)/.7,0,1);
     if(S.subs&&phase==='replay'){let s='';for(const c of FSUBS)if(tf>=c[0]&&tf<c[1])s=c[2];if(s&&!subT)sub(s,1.2);}
     if(S.caps){let c='';for(const k of CAPS)if(tf>=k[0]&&tf<k[1])c=k[2];if(c&&c!==FS.cap){FS.cap=c;caption(c);}}
