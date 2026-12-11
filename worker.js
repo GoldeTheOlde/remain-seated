@@ -619,7 +619,7 @@ export class GtoRoom {
   }
   setCfg(p, m) {
     if (p.id !== this.host || this.phase !== 'lobby') return;
-    if (m.mode === 'standard' || m.mode === 'hardcore') this.cfg.mode = m.mode;
+    if (m.mode === 'standard' || m.mode === 'hardcore' || m.mode === 'testgrounds') this.cfg.mode = m.mode;
     if (DIFF[m.diff]) this.cfg.diff = m.diff;
     if (typeof m.hearVoice === 'boolean') this.cfg.hearVoice = m.hearVoice;
     if (m.seed === null || m.seed === '') this.cfg.seed = null;
@@ -656,6 +656,7 @@ export class GtoRoom {
       out.push({ id: q.id, x: q.x, z: q.z, yaw: 0 });
     }
     this.bc({ t: 'phase', phase: 'pre', now, start: now, len: TIMES.pre, annAt: TIMES.ann, seed, cfg: this.cfg, spawns: out, ds: this.dsMsg() });
+    if (this.cfg.mode === 'testgrounds') { this.startGame(); this.sys('Testgrounds: the film is skipped. Nothing here counts as a real run.'); return; }
     this.sys('Please take your seats. The screening will begin shortly.');
     this.dirUpdate();
   }
@@ -1484,7 +1485,7 @@ input[type=range]{width:180px;accent-color:#a8323d}
   <h2>LOBBY <span class="tag" id="lbCode"></span> <button id="bCopy" style="padding:2px 8px;font-size:12px">copy code</button></h2>
   <div id="roster"></div>
   <h2 style="margin-top:14px">SESSION</h2>
-  <div class="row"><label>Mode</label><select id="cfgMode"><option value="standard">Standard</option><option value="hardcore">Hardcore</option></select></div>
+  <div class="row"><label>Mode</label><select id="cfgMode"><option value="standard">Standard</option><option value="hardcore">Hardcore</option><option value="testgrounds">Testgrounds (skip the film)</option></select></div>
   <div class="row"><label>Difficulty</label><select id="cfgDiff"><option value="normal">Normal</option><option value="hard">Hard</option><option value="nightmare">Nightmare</option></select></div>
   <div class="row"><label>Listener hears voice chat</label><input type="checkbox" id="cfgVoice"></div>
   <div class="row"><label>Layout seed (optional)</label><input type="text" id="cfgSeed" maxlength="10" style="width:120px" placeholder="random"></div>

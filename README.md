@@ -70,3 +70,7 @@ The server logic (phases, puzzles, endings, Listener, door pathing) and the clie
 - The lobby has a tabbed character creator (Presets, Body, Face, Eyes, Hair, Makeup, Skin, Clothes, Extras) with sliders, colours, 24 hairstyles, beards, makeup, scars, tattoos, clothing layers and accessories, three save slots, and a preview that zooms to the face on face tabs.
 - The Listener is a rigged creature served from `/entity.bin` and animated procedurally (stalk, hunt, listen, claws, jaw). The older procedural model is the fallback.
 - Ambient occlusion is only enabled on the ultra graphics setting. A sanitising pass removes NaN pixels before bloom so no black squares appear.
+
+## Testgrounds mode
+
+The host can pick Testgrounds under Mode in the lobby. Pressing Start skips the pre-show, the film and the transformation and drops everyone straight into the horror cinema with the Listener active.
