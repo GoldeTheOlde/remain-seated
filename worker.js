@@ -1393,7 +1393,7 @@ input[type=range]{width:180px;accent-color:#a8323d}
 
 .pfrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #2a1215;min-width:300px}
 .pfrow .nm{flex:1;font-weight:600}
-#sub{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);max-width:70vw;padding:4px 12px;border-radius:4px;color:#f2ead8;text-align:center;opacity:0;transition:opacity .25s;text-shadow:0 0 4px #000;font-family:Georgia,serif}
+#sub{display:none;position:absolute;left:50%;bottom:14%;transform:translateX(-50%);max-width:70vw;padding:4px 12px;border-radius:4px;color:#f2ead8;text-align:center;opacity:0;transition:opacity .25s;text-shadow:0 0 4px #000;font-family:Georgia,serif}
 #caps{position:absolute;right:18px;top:18px;max-width:40vw;padding:4px 10px;background:rgba(0,0,0,.55);border-left:3px solid #a8323d;color:#d8ccb8;font:italic 14px Georgia,serif;opacity:0;transition:opacity .25s}
 #cans{position:absolute;right:18px;bottom:22px;font:12px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:#8c7a70;display:none}
 #card,#peek{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
@@ -2062,7 +2062,7 @@ const ovTex=new THREE.CanvasTexture(ovC);ovTex.colorSpace=THREE.SRGBColorSpace;
 const screenMat=new THREE.ShaderMaterial({
   uniforms:{map:{value:filmRT.texture},ov:{value:ovTex},time:{value:0},mode:{value:3},fade:{value:0},gain:{value:1.15},glitch:{value:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform sampler2D map,ov;uniform float time,fade,gain,glitch;uniform int mode;varying vec2 vUv;float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 uv=vUv;vec3 c=vec3(0.);if(mode==0){float wv=(hs(vec2(floor(time*24.),1.))-.5)*.004;uv+=vec2(wv,wv*.7);if(glitch>0.&&hs(vec2(floor(uv.y*30.),floor(time*20.)))>.8)uv.x+=(hs(vec2(floor(time*20.),3.))-.5)*glitch*.1;vec3 f=texture2D(map,uv).rgb;f=f/(1.+f);f=pow(f,vec3(.82));float l=dot(f,vec3(.3,.59,.11));f=mix(vec3(l),f,.7)*vec3(1.04,1.0,.9);float g=hs(uv*vec2(900.,400.)+fract(time)*70.)-.5;f+=g*.09;float sc=step(.997,hs(vec2(floor(uv.x*220.),floor(time*24.))));f+=sc*.12;f*=1.-.5*dot(uv-.5,uv-.5)*2.2;f*=.94+.06*sin(time*120.);c=f;float bar=step(.065,uv.y)*step(uv.y,.935);c*=bar;}else if(mode==1){c=texture2D(ov,uv).rgb;float g=hs(uv*vec2(700.,300.)+fract(time)*70.)-.5;c+=g*.05;}else if(mode==2){float g=hs(uv*vec2(480.,200.)+floor(time*30.)*13.1);c=vec3(g)*.55;c*=.6+.4*step(.5,hs(vec2(floor(uv.y*60.),floor(time*30.))));}c=mix(c,vec3(0.),fade);if(mode==0||mode==1){vec4 o=texture2D(ov,vUv);if(mode==0)c=mix(c,o.rgb,o.a);}gl_FragColor=vec4(pow(c,vec3(2.2))*gain,1.);}'
+  fragmentShader:'uniform sampler2D map,ov;uniform float time,fade,gain,glitch;uniform int mode;varying vec2 vUv;float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 uv=vUv;vec3 c=vec3(0.);if(mode==0){float wv=(hs(vec2(floor(time*24.),1.))-.5)*.004;uv+=vec2(wv,wv*.7);if(glitch>0.&&hs(vec2(floor(uv.y*30.),floor(time*20.)))>.8)uv.x+=(hs(vec2(floor(time*20.),3.))-.5)*glitch*.1;vec3 f=texture2D(map,uv).rgb;f=f/(1.+f);f=pow(f,vec3(.82));float l=dot(f,vec3(.3,.59,.11));f=mix(vec3(l),f,.7)*vec3(1.04,1.0,.9);float g=hs(uv*vec2(900.,400.)+fract(time)*70.)-.5;f+=g*.09;float sc=step(.997,hs(vec2(floor(uv.x*220.),floor(time*24.))));f+=sc*.12;f*=1.-.5*dot(uv-.5,uv-.5)*2.2;f*=.94+.06*sin(time*120.);c=f;float bar=step(.065,uv.y)*step(uv.y,.935);c*=bar;}else if(mode==1){c=texture2D(ov,uv).rgb*(1.5+.15*sin(time*3.));float g=hs(uv*vec2(700.,300.)+fract(time)*70.)-.5;c+=g*.05;}else if(mode==2){float g=hs(uv*vec2(480.,200.)+floor(time*30.)*13.1);c=vec3(g)*.55;c*=.6+.4*step(.5,hs(vec2(floor(uv.y*60.),floor(time*30.))));}c=mix(c,vec3(0.),fade);if(mode==0||mode==1){vec4 o=texture2D(ov,vUv);if(mode==0)c=mix(c,o.rgb,o.a);}gl_FragColor=vec4(pow(c,vec3(2.2))*gain,1.);}'
 });
 LV.screen.material=screenMat;
 // film-only set dressing, only visible in the film pass
@@ -2196,7 +2196,10 @@ function filmOverlay(tf){
   ovTex.needsUpdate=true;
 }
 // pre-show card and the idle screen
-function cardOverlay(lines,col){const g=ovG,w=ovC.width,hh=ovC.height,key=lines.join('|')+col;if(FS.cardKey===key)return;FS.cardKey=key;FS.ovKey=null;g.clearRect(0,0,w,hh);g.fillStyle='#07090e';g.fillRect(0,0,w,hh);g.fillStyle=col||'#d8d0c0';g.textAlign='center';lines.forEach((l,i)=>{g.font=(i?'18px':'bold 34px')+' Georgia';g.fillText(l,w/2,hh/2-20+i*36);});ovTex.needsUpdate=true;}
+function cardOverlay(lines,col){const g=ovG,w=ovC.width,hh=ovC.height,key=lines.join('|')+col;if(FS.cardKey===key)return;FS.cardKey=key;FS.ovKey=null;g.clearRect(0,0,w,hh);
+  const gr=g.createRadialGradient(w/2,hh/2,10,w/2,hh/2,w*.6);gr.addColorStop(0,'#5a2a30');gr.addColorStop(1,'#14080a');g.fillStyle=gr;g.fillRect(0,0,w,hh);
+  g.strokeStyle='#d8b878';g.lineWidth=4;g.strokeRect(10,10,w-20,hh-20);g.lineWidth=1.5;g.strokeRect(18,18,w-36,hh-36);
+  g.fillStyle=col||'#f0dcb0';g.textAlign='center';lines.forEach((l,i)=>{g.font=(i?'22px':'bold 40px')+' Georgia';g.fillText(l,w/2,hh/2-(lines.length-1)*18+i*40);});ovTex.needsUpdate=true;}
 let filmClockOff=0;const serverNow=()=>Date.now()+filmClockOff;
 
 /* ------------------------------ state -------------------------------- */
@@ -2222,7 +2225,7 @@ function clearPlayers(){for(const id of Object.keys(R))removePlayer(id);}
 
 /* ------------------------------ subtitles, speech, captions ---------- */
 let subT=0,capT=0,voiceOk=true;
-function sub(text,secs){if(!S.subs)return;const e=$('#sub');e.textContent=text;e.style.opacity=1;e.style.fontSize=S.subSize+'px';e.style.background=S.subBg?'rgba(0,0,0,.6)':'transparent';subT=secs||3;}
+function sub(text,secs){const e=$('#sub');if(!text||!S.subs){e.textContent='';e.style.opacity=0;e.style.display='none';subT=0;return;}e.style.display='';e.textContent=text;e.style.opacity=1;e.style.fontSize=S.subSize+'px';e.style.background=S.subBg?'rgba(0,0,0,.6)':'transparent';subT=secs||3;}
 function caption(text){if(!S.caps)return;const e=$('#caps');e.textContent=text;e.style.opacity=1;capT=2.6;}
 function speak(text){
   sub('Announcer: '+text,5);
