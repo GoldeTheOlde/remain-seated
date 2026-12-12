@@ -284,7 +284,7 @@ function lookClean(l) {
 // ---------------------------------------------------------------------
 const MAX_PLAYERS = 4;
 const CHAT_RANGE = 18;
-const S = { IDLE: 0, LISTENING: 1, INVESTIGATING: 2, SEARCHING: 3, SUSPICIOUS: 4, HUNTING: 5, LOST: 6, RETURNING: 7 };
+const S = { IDLE: 0, LISTENING: 1, INVESTIGATING: 2, SEARCHING: 3, SUSPICIOUS: 4, HUNTING: 5, LOST: 6, RETURNING: 7, EATING: 8 };
 const DIFF = {
   normal: { hear: 1, spd: 1, search: 1, sight: 9, find: 1, ghost: false, ev: 1, blackout: false, noisy: 1 },
   hard: { hear: 1.25, spd: 1.08, search: 1.4, sight: 11, find: 1.3, ghost: false, ev: 1.4, blackout: true, noisy: 1.15 },
@@ -614,6 +614,7 @@ export class GtoRoom {
         break;
       case 'use': this.use(p, m); break;
       case 'throw': this.throwCan(p, m); break;
+      case 'yell': this.yell(p, m); break;
       default: break;
     }
   }
@@ -954,6 +955,18 @@ export class GtoRoom {
     this.sendTo(q, { t: 'sig', from: p.id, d: m.d });
   }
 
+  yell(p, m) {
+    if (this.phase !== 'game' || p.dead || !this.L) return;
+    const now = this.now();
+    if (now - (p.yellT || 0) < 2500) return;
+    p.yellT = now;
+    const lv = clampN(+m.l || 0, 0, 1), r = 18 + lv * 26, L = this.L;
+    this.noise(p.x, p.z, r, 0.97, 'yell');
+    if (L.s === S.EATING && L.eat && Math.hypot(p.x - L.x, p.z - L.z) < r * 0.9) {
+      L.eat = null; this.setS(S.INVESTIGATING); L.tx = p.x; L.tz = p.z; L.path = null; L.opening = null; this.goto(p.x, p.z);
+    }
+  }
+
   // ---- Listener ------------------------------------------------------
   setS(s) { this.L.s = s; }
   nav() { return { open: this.doors, lock: this.lock, seal: this.seal }; }
@@ -1017,11 +1030,13 @@ export class GtoRoom {
   kill(p) {
     p.dead = true; p.hidden = false; p.a = 0; p.tk = false; p.hs = null;
     this.G.deaths++;
-    this.bc({ t: 'dead', id: p.id, x: r2(p.x), z: r2(p.z) });
+    this.bc({ t: 'dead', id: p.id, x: r2(p.x), z: r2(p.z), eat: 1, yaw: r2(Math.atan2(-(p.x - this.L.x), -(p.z - this.L.z))) });
     this.sys(p.name + ' was caught.');
     const L = this.L;
-    L.path = null; L.tx = p.x; L.tz = p.z; L.searchT = 5; L.wait = 0;
-    this.setS(S.SEARCHING);
+    L.path = null; L.opening = null; L.tx = p.x; L.tz = p.z; L.searchT = 5; L.wait = 0;
+    L.eat = { id: p.id, x: p.x, z: p.z, t: 0, len: 30 };
+    L.yaw = Math.atan2(-(p.x - L.x), -(p.z - L.z)); L.hy = L.yaw;
+    this.setS(S.EATING);
     const all = [...this.players.values()];
     if (this.cfg.mode === 'hardcore') this.over(p.name + ' was caught. Hardcore run ended.', 'X');
     else if (all.every((q) => q.dead)) this.over('Everyone was caught.', 'X');
@@ -1049,6 +1064,14 @@ export class GtoRoom {
     const now = this.now();
     const alive = [...this.players.values()].filter((p) => !p.dead);
     if (!alive.length) return;
+    if (L.s === S.EATING && L.eat) {
+      L.eat.t += dt; L.path = null; L.opening = null;
+      L.yaw = Math.atan2(-(L.eat.x - L.x), -(L.eat.z - L.z)); L.hy = L.yaw;
+      let near = null, nd = 1e9;
+      for (const p of alive) { if (p.hidden) continue; const d = Math.hypot(p.x - L.x, p.z - L.z); if (d < 6 && d < nd) { near = p; nd = d; } }
+      if (near) { L.eat = null; this.setS(S.HUNTING); L.huntId = near.id; L.tx = near.x; L.tz = near.z; L.lastSeen = 0; L.repath = 0; }
+      else if (L.eat.t >= L.eat.len) { L.eat = null; this.setS(S.SEARCHING); L.tx = L.x; L.tz = L.z; L.searchT = 6; L.wait = 0; }
+    }
     for (const k in G.heat) G.heat[k] = Math.max(0, G.heat[k] - dt * 0.06);
     if (G.rTrap > 0) {
       G.rTrap -= dt;
@@ -1078,6 +1101,7 @@ export class GtoRoom {
     for (const n of this.noises) src.push(n);
     this.noises.length = 0;
     if (L.grace > 0) { L.grace -= dt; src.length = 0; }
+    if (L.s === S.EATING) src.length = 0;
     if (D.ghost) {
       L.ghostT -= dt;
       if (L.ghostT <= 0) {
@@ -1115,6 +1139,7 @@ export class GtoRoom {
     let seen = null, seenD = 1e9;
     L.freezeCd -= dt;
     for (const p of alive) {
+      if (L.s === S.EATING) continue;
       const dx = p.x - L.x, dz = p.z - L.z, d = Math.hypot(dx, dz);
       const close = d < 2.2 && (L.s === S.SEARCHING || L.s === S.INVESTIGATING || L.s === S.HUNTING);
       if (p.hidden) {
@@ -1236,7 +1261,7 @@ export class GtoRoom {
       const pl = [];
       for (const p of this.players.values()) pl.push([p.id, r2(p.x), r2(p.z), r2(p.yaw), r2(p.pitch), p.hidden ? 5 : p.sat ? 6 : p.a, p.f]);
       const L = this.L;
-      this.bc({ t: 'st', now, p: pl, L: L ? { x: r2(L.x), z: r2(L.z), yaw: r2(L.yaw), hy: r2(L.hy), s: L.s } : null });
+      this.bc({ t: 'st', now, p: pl, L: L ? { x: r2(L.x), z: r2(L.z), yaw: r2(L.yaw), hy: r2(L.hy), s: L.s, e: L.eat ? r2(Math.min(1, L.eat.t / L.eat.len)) : undefined, ei: L.eat ? L.eat.id : undefined } : null });
     }
     this.tickN++;
     if (this.pub && this.tickN % 300 === 0) this.dirUpdate();
