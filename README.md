@@ -74,3 +74,9 @@ The server logic (phases, puzzles, endings, Listener, door pathing) and the clie
 ## Testgrounds mode
 
 The host can pick Testgrounds under Mode in the lobby. Pressing Start skips the pre-show, the film and the transformation and drops everyone straight into the horror cinema with the Listener active.
+
+## Being caught
+
+- The victim gets a full-screen jump scare: the Listener's face lunges into the camera, shrieks, bites down and the screen goes black.
+- The Listener then feasts on the body for about 30 seconds, and the body gets progressively gorier while everyone else gets time to move. Anyone who comes within about 6 metres, or yells loudly, makes it abandon the meal and hunt them.
+- Mic level above the Yell setting (Settings, audio) counts as a loud noise for alive players and attracts the Listener. Dead and alive players can still talk to each other in voice chat.

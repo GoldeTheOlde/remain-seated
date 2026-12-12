@@ -2154,6 +2154,14 @@ function headTex(L){
   }
   const t=ctex(c);t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;return TXC[key]=t;
 }
+function bumpTex(){
+  if(TXC.bump)return TXC.bump;
+  const c=cvs(256,256),g=c.getContext('2d'),r=srand(4242);g.fillStyle='#808080';g.fillRect(0,0,256,256);
+  for(let i=0;i<9000;i++){const v=110+r()*50|0;g.fillStyle='rgb('+v+','+v+','+v+')';g.beginPath();g.arc(r()*256,r()*256,.5+r()*1.1,0,7);g.fill();}
+  for(let i=0;i<500;i++){g.strokeStyle='rgba(60,60,60,.25)';g.lineWidth=.6;g.beginPath();const x=r()*256,y=r()*256;g.moveTo(x,y);g.lineTo(x+r()*10-5,y+r()*10-5);g.stroke();}
+  const t=ctex(c,[3,2]);t.colorSpace=THREE.NoColorSpace;return TXC.bump=t;
+}
+function skinPhys(map,col){return new THREE.MeshPhysicalMaterial({color:col||'#ffffff',map:map||null,bumpMap:bumpTex(),bumpScale:.8,roughness:.52,metalness:0,sheen:.7,sheenColor:new THREE.Color('#ffb59c'),sheenRoughness:.45,clearcoat:.06,clearcoatRoughness:.35,envMapIntensity:.4});}
 function hexRGB(h){h=h.replace('#','');return parseInt(h.substr(0,2),16)+','+parseInt(h.substr(2,2),16)+','+parseInt(h.substr(4,2),16);}
 function bodyTex(L,part){
   const key='bt'+L.tone+part+L.tat+L.age;if(TXC[key])return TXC[key];
@@ -2170,7 +2178,7 @@ function bodyTex(L,part){
 }
 /* ------------------------------ character creator: head -------------------- */
 const sm1=(m,k)=>matCache[k]||(matCache[k]=m);
-function skinMat(L){const k='sk'+L.tone;return matCache[k]||(matCache[k]=new THREE.MeshStandardMaterial({color:TONES[L.tone],roughness:.62,envMapIntensity:.3}));}
+function skinMat(L){const k='sk'+L.tone;return matCache[k]||(matCache[k]=skinPhys(null,TONES[L.tone]));}
 function mixHex(a,b,t){const A=hexRGB(a).split(',').map(Number),B=hexRGB(b).split(',').map(Number);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';}
 function gauss(x,y,z,cx,cy,cz,r){const d=(x-cx)*(x-cx)+(y-cy)*(y-cy)+(z-cz)*(z-cz);return Math.exp(-d/(2*r*r));}
 function headGeo(L){
@@ -2219,7 +2227,7 @@ function irisTex(col){
 }
 function buildHead(L,H,mats){
   const geo=headGeo(L),P=geo.attributes.position,f=k=>(L[k]-50)/50;
-  const skin=new THREE.MeshStandardMaterial({color:'#ffffff',map:headTex(L),roughness:.6,envMapIntensity:.3});
+  const skin=skinPhys(headTex(L));
   const sk=mesh(geo,skin);sk.name='skull';H.add(sk);mats.head=skin;
   const sm=skinMat(L),dk=mat('#1a0f0c',.5);
   const hc=HAIRCS[L.hairC];
@@ -2329,7 +2337,7 @@ function buildBeard(L,H,geo,hm){
 /* ------------------------------ character creator: body, clothes, pose ----- */
 function lathe(prof,sx,sz,m,seg,ps,pl){const g=new THREE.LatheGeometry(prof.map(q=>new THREE.Vector2(q[1],q[0])),seg||20,ps||0,pl||Math.PI*2);const mm=mesh(g,m);mm.scale.set(sx,1,sz);return mm;}
 function cylM(r1,r2,len,m,seg){return mesh(new THREE.CylinderGeometry(r1,r2,len,seg||10),m);}
-function bodySkin(L,part){const k='bs'+L.tone+part+L.tat+L.age;return matCache[k]||(matCache[k]=new THREE.MeshStandardMaterial({color:'#ffffff',map:bodyTex(L,part),roughness:.62,envMapIntensity:.3}));}
+function bodySkin(L,part){const k='bs'+L.tone+part+L.tat+L.age;return matCache[k]||(matCache[k]=skinPhys(bodyTex(L,part)));}
 function buildAvatarHD(L){
   const f=k=>(L[k]-50)/50;
   const gb=1+.18*f('build'),shf=1+.14*f('shoulders'),hpf=1+.12*f('hipsW');
