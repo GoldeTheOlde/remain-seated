@@ -2546,15 +2546,15 @@ function entPose(v,dt,moving){
   const br=Math.sin(t*1.7),br2=Math.sin(t*.9+1);
   // body: breathing, slump, predatory lean when hunting
   const tw=h*(Math.sin(t*41)*.05+(Math.sin(t*2.7)>.93?Math.sin(t*90)*.18:0));
-  b.hips.rotation.x=.05+h*.6+li*-.04;b.hips.rotation.z=sp*.07*m*(1+h);b.hips.rotation.y=sp*.12*m+sp*.22*h*m;
+  b.hips.rotation.x=.05+h*.36+li*-.04;b.hips.rotation.z=sp*.07*m*(1+h);b.hips.rotation.y=sp*.12*m+sp*.22*h*m;
   b.hips.position.y=e.rest.hips.y-Math.abs(sp)*.02*m*(1+h*1.5)-h*.09;
   b.hips.position.z=e.rest.hips.z+h*.05;
-  b.sp1.rotation.x=.04+br*.012+h*.2;b.sp1.rotation.y=-sp*.08*m-sp*.2*h*m;
-  b.sp2.rotation.x=br*.016+h*.18;b.sp2.rotation.z=-sp*.04*m;b.sp2.rotation.y=sp*.22*h*m;
-  b.chest.rotation.x=br*.03-li*.03+h*.12;b.chest.scale.set(1+br*.012+h*.03*Math.sin(t*14),1+br*.01,1+br*.025);
-  b.neck.rotation.x=.06-h*.12-li*.1;b.neck.rotation.z=li*Math.sin(t*.7)*.2+br2*.015+tw;
+  b.sp1.rotation.x=.04+br*.012+h*.12;b.sp1.rotation.y=-sp*.08*m-sp*.2*h*m;
+  b.sp2.rotation.x=br*.016+h*.1;b.sp2.rotation.z=-sp*.04*m;b.sp2.rotation.y=sp*.22*h*m;
+  b.chest.rotation.x=br*.03-li*.03+h*.06;b.chest.scale.set(1+br*.012+h*.03*Math.sin(t*14),1+br*.01,1+br*.025);
+  b.neck.rotation.x=.06-h*.34-li*.1;b.neck.rotation.z=li*Math.sin(t*.7)*.2+br2*.015+tw;
   const hy=v.head?v.head.rotation.y:0;b.neck.rotation.y=hy*.45+tw;b.head.rotation.y=hy*.55+(li?Math.sin(t*3.1)*.03*li:0)+tw*1.5;
-  b.head.rotation.x=-.05-h*.62+Math.sin(t*.8)*.025;b.head.rotation.z=li*Math.sin(t*.5+1)*.1+(h?Math.sin(t*23)*.05*h:0);
+  b.head.rotation.x=-.05-h*.5+Math.sin(t*.8)*.025;b.head.rotation.z=li*Math.sin(t*.5+1)*.1+(h?Math.sin(t*23)*.05*h:0);
   e.jaw=damp(e.jaw,h*(.55+.12*Math.sin(t*17))+li*(.1+.08*Math.sin(t*9)*Math.sin(t*1.3))+.04+.03*br,10,dt);b.jaw.rotation.x=e.jaw;
   // legs: slow stalking, ferocious scrambling sprint when hunting
   const amp=.42+h*.45;
@@ -2568,7 +2568,7 @@ function entPose(v,dt,moving){
     b['sh'+s].rotation.z=sg*(-.05-.03*br);
     b['ua'+s].rotation.x=as*(.14+h*.55)*m-h*1.05+Math.sin(t*.9+sg)*.02*(1-m);
     b['ua'+s].rotation.z=sg*(.06+h*.42);
-    b['fa'+s].rotation.x=-Math.max(0,as)*.45*m-h*.45-li*.15-Math.max(0,-as)*h*.3;
+    {const jk=Math.max(0,Math.sin(ph*2+(s==='L'?0:1.7)));b['fa'+s].rotation.x=-(.35+.5*jk)*m-.25*(1-m)-h*(.35+.5*Math.max(0,-as))-li*.45*(.5+.5*Math.sin(t*1.9+sg));b['fa'+s].rotation.z=sg*(.22+.3*jk*m+h*.25+.12*Math.sin(t*2.3+sg*2));b['fa'+s].rotation.y=sg*(.15+.25*jk*m)+Math.sin(t*31+sg)*.04*h;}
     const cu=.18+.12*Math.sin(t*1.3+sg*2)+li*.25*Math.sin(t*5+sg)+h*(-.15+.25*Math.sin(t*22+sg*3));
     b['hd'+s].rotation.x=-.1+cu*.4-h*.3;b['fg'+s].rotation.x=cu*.9;b['tp'+s].rotation.x=cu*.7;
   }
