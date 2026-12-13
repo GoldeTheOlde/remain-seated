@@ -615,6 +615,9 @@ export class GtoRoom {
       case 'use': this.use(p, m); break;
       case 'throw': this.throwCan(p, m); break;
       case 'yell': this.yell(p, m); break;
+      case 'gh':
+        if (this.phase === 'game' && p.dead) p.gh = [r2(clampN(+m.x || 0, -80, 80)), r2(clampN(+m.y || 0, 0.2, 8)), r2(clampN(+m.z || 0, -80, 80)), r2(+m.yaw || 0)];
+        break;
       default: break;
     }
   }
@@ -653,7 +656,7 @@ export class GtoRoom {
     let i = 0;
     for (const q of this.players.values()) {
       const s = WORLD.spawnPre[i++ % 4];
-      Object.assign(q, { x: s[0], z: s[1], yaw: 0, pitch: 0, a: 0, f: 0, hidden: false, sat: false, dead: false, hs: null, cans: 3, lastT: now, mvT: 0, ready: false });
+      Object.assign(q, { x: s[0], z: s[1], yaw: 0, pitch: 0, a: 0, f: 0, hidden: false, sat: false, dead: false, gh: null, hs: null, cans: 3, lastT: now, mvT: 0, ready: false });
       out.push({ id: q.id, x: q.x, z: q.z, yaw: 0 });
     }
     this.bc({ t: 'phase', phase: 'pre', now, start: now, len: TIMES.pre, annAt: TIMES.ann, seed, cfg: this.cfg, spawns: out, ds: this.dsMsg() });
@@ -1263,6 +1266,11 @@ export class GtoRoom {
       const L = this.L;
       this.bc({ t: 'st', now, p: pl, L: L ? { x: r2(L.x), z: r2(L.z), yaw: r2(L.yaw), hy: r2(L.hy), s: L.s, e: L.eat ? r2(Math.min(1, L.eat.t / L.eat.len)) : undefined, ei: L.eat ? L.eat.id : undefined } : null });
     }
+    if (this.phase === 'game' && this.tickN % 3 === 0) {
+      const gl = [];
+      for (const p of this.players.values()) if (p.dead && p.gh) gl.push([p.id, ...p.gh]);
+      if (gl.length) for (const p of this.players.values()) if (p.dead) this.sendTo(p, { t: 'gst', g: gl.filter((g) => g[0] !== p.id) });
+    }
     this.tickN++;
     if (this.pub && this.tickN % 300 === 0) this.dirUpdate();
   }
@@ -1466,7 +1474,12 @@ input[type=range]{width:180px;accent-color:#a8323d}
 .tb.dn,.tb.on{background:rgba(150,30,40,.75)}
 #tE{right:24px;bottom:34px;width:76px;height:76px;font-size:22px}
 #tF{right:114px;bottom:26px}#tG{right:24px;bottom:124px}#tC{right:104px;bottom:96px}#tJ{right:194px;bottom:60px}#tS{right:194px;bottom:140px}#tV{right:24px;bottom:196px}
-#tT{left:14px;top:14px}#tM{left:84px;top:14px}#tP{right:14px;top:14px}
+#tT{left:14px;top:14px;width:auto;padding:0 14px;border-radius:24px}#tP{right:14px;top:14px}
+#ghostfx{position:fixed;inset:0;pointer-events:none;display:none;z-index:3;background:radial-gradient(ellipse at center,rgba(120,180,255,.05) 40%,rgba(40,80,160,.45) 100%);mix-blend-mode:screen;filter:saturate(.6)}
+#micG{position:absolute;left:96px;top:14px;display:flex;gap:8px;align-items:center;pointer-events:auto}
+#micP{display:none;gap:8px}#micG.open #micP{display:flex}
+#micG .tb{position:static;width:auto;min-width:48px;padding:0 12px}
+#tX{display:none;right:14px;top:74px}#touch.dead #tX{display:block}
 #touch.replay .tb:not(#tP),#touch.replay #joy{display:none}
 @media(max-width:900px){#lobby{overflow:auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;pointer-events:auto!important}#lobby .panel{position:static!important;width:94vw!important;margin:8px auto!important;max-height:none!important}#prevBox{position:static!important;width:62vw!important;height:38vh!important;margin:0 auto!important;flex:none}.pfrow{min-width:0}}
 </style>
@@ -1554,7 +1567,7 @@ input[type=range]{width:180px;accent-color:#a8323d}
   <div id="chat"><div id="chatlist"></div><input type="text" id="chatin" maxlength="200" autocomplete="off" placeholder="Say something nearby..."></div>
   <div id="plist"></div>
   <div id="sub"></div><div id="caps"></div><div id="cans"></div>
-  <div id="deadov">YOU WERE CAUGHT<small>Spectating. Click to switch view.</small></div>
+  <div id="ghostfx"></div><div id="deadov">YOU WERE CAUGHT<small>Spectating. Click: next player. F: float free through walls (WASD, Space up, C down, Shift fast).</small></div>
 </div>
 <div id="card"><div class="cardbox"><div id="cardBody"></div><button id="cardX" style="margin-top:10px">Close (E)</button></div></div>
 <div id="peek"><div style="text-align:center"><canvas id="peekC" width="420" height="320"></canvas><div id="peekT" style="margin:8px;font:italic 16px Georgia,serif"></div><div class="small">Press E or Esc to step back</div></div></div>
@@ -1566,7 +1579,7 @@ input[type=range]{width:180px;accent-color:#a8323d}
 </defs></svg>
 <div id="touch"><div id="tlook"></div><div id="joy"><div id="joyK"></div></div>
 <button class="tb" id="tE">E</button><button class="tb" id="tF">F</button><button class="tb" id="tG">G</button><button class="tb" id="tC">C</button><button class="tb" id="tJ">JUMP</button><button class="tb" id="tS">RUN</button><button class="tb" id="tV">V</button>
-<button class="tb" id="tT">T</button><button class="tb" id="tM">MIC</button><button class="tb" id="tP">II</button></div>
+<button class="tb" id="tT">CHAT</button><div id="micG"><button class="tb" id="tMic">MIC</button><div id="micP"><button class="tb" id="tTalk">HOLD</button><button class="tb" id="tLock">OPEN</button><button class="tb" id="tMute">MUTE</button></div></div><button class="tb" id="tX">FREE</button><button class="tb" id="tP">II</button></div>
 <div id="toast"></div>
 
 <script type="module">
@@ -2709,6 +2722,48 @@ function updateCorpses(dt){
     else if(LST.s!==8&&C.p>.85&&!C.fin){C.fin=1;corpseStage(C,1);}}
 }
 
+/* ------------------------------ spectator ghosts ---------------------------- */
+const GSP={free:false,x:0,y:1.6,z:0,gt:0};
+const GHOSTS={};
+const ghostMat=new THREE.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending});
+function makeGhost(id){
+  const r=R[id];if(!r)return null;
+  let av;try{av=buildAvatar(r.look);}catch(e){return null;}
+  av.root.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){o.material=ghostMat;o.castShadow=false;o.receiveShadow=false;}if(o.isLight)o.visible=false;});
+  scene.add(av.root);
+  return {av,x:0,y:0,z:0,yaw:0,init:false,ph:Math.random()*6};
+}
+function onGhosts(m){
+  if(!P.dead||phase!=='game')return;
+  const seen={};
+  for(const g of m.g||[]){
+    seen[g[0]]=1;let o=GHOSTS[g[0]];
+    if(!o){o=makeGhost(g[0]);if(!o)continue;GHOSTS[g[0]]=o;}
+    o.tx=g[1];o.ty=g[2];o.tz=g[3];o.tyaw=g[4];
+    if(!o.init){o.x=o.tx;o.y=o.ty;o.z=o.tz;o.yaw=o.tyaw;o.init=true;}
+  }
+  for(const id in GHOSTS)if(!seen[id])dropGhost(id);
+}
+function dropGhost(id){const o=GHOSTS[id];if(!o)return;scene.remove(o.av.root);o.av.root.traverse(q=>{if(q.geometry)q.geometry.dispose();});delete GHOSTS[id];}
+function clearGhosts(){for(const id in GHOSTS)dropGhost(id);}
+function updateGhosts(dt,t){
+  const show=P.dead&&phase==='game';
+  for(const id in GHOSTS){
+    const o=GHOSTS[id];
+    if(!show||!R[id]||!R[id].dead){dropGhost(id);continue;}
+    const k=1-Math.exp(-10*dt);
+    o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;o.z+=(o.tz-o.z)*k;
+    let dy=o.tyaw-o.yaw;while(dy>Math.PI)dy-=6.2832;while(dy<-Math.PI)dy+=6.2832;o.yaw+=dy*k;
+    o.av.root.position.set(o.x,o.y-1.55+Math.sin(t*1.6+o.ph)*.08,o.z);
+    o.av.root.rotation.y=o.yaw;
+    try{poseAvatar(o.av,0,t,dt,0,o.x,o.z,false);}catch(e){}
+  }
+  if(show){
+    GSP.gt-=dt;
+    if(GSP.gt<=0){GSP.gt=.066;send({t:'gh',x:+cam.position.x.toFixed(2),y:+cam.position.y.toFixed(2),z:+cam.position.z.toFixed(2),yaw:+P.yaw.toFixed(2)});}
+  }
+}
+
 /* ------------------------------ seeded puzzle visuals ---------------- */
 function clearGroup(g){while(g.children.length){const c=g.children[g.children.length-1];g.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose();});}}
 const GLC='#e8d8a8';
@@ -3008,6 +3063,7 @@ function onMsg(m){
   case 'cfg':cfg=m.cfg;updateLobbyUI();break;
   case 'phase':onPhase(m);break;
   case 'st':onState(m);break;
+  case 'gst':onGhosts(m);break;
   case 'chat':addChat({n:m.n,m:m.m,ts:m.ts,sc:m.sc});break;
   case 'sys':addChat({n:'',m:m.m,ts:m.ts,sc:'sys'});break;
   case 'sig':onSignal(m.from,m.d);break;
@@ -3031,7 +3087,7 @@ function setPlayers(arr,sat){
   for(const s of arr){const r=R[s.id];if(!r)continue;r.dead=false;r.hidden=false;r.ready=false;r.tx=s.x;r.tz=s.z;r.av.root.position.set(s.x,0,s.z);r.yaw=r.tyaw=s.yaw;r.sat=!!sat;
     if(s.id===myId){P.x=s.x;P.z=s.z;P.sat=!!sat;P.dead=false;P.hidden=false;}}
 }
-function onPhase(m){clearCorpses();SC.on=false;if(SC.ent){SC.ent.g.visible=false;SC.light.intensity=0;}
+function onPhase(m){clearCorpses();clearGhosts();GSP.free=false;SC.on=false;if(SC.ent){SC.ent.g.visible=false;SC.light.intensity=0;}
   syncClock(m.now);cfg=m.cfg||cfg;phStart=m.start;phLen=m.len||0;
   if(m.ds)applyDS(m.ds);
   const prev=phase;phase=m.phase;paused=false;
@@ -3073,7 +3129,7 @@ function toMenu(){
   document.exitPointerLock&&document.exitPointerLock();$('#hud').classList.remove('on');showScreen('menu');refreshMenuBtns();
 }
 function endGame(m){
-  clearCorpses();phase='lobby';for(const p of m.players){const r=R[p.id];if(r){r.ready=false;r.dead=false;r.hidden=false;r.sat=false;}}
+  clearCorpses();clearGhosts();GSP.free=false;phase='lobby';for(const p of m.players){const r=R[p.id];if(r){r.ready=false;r.dead=false;r.hidden=false;r.sat=false;}}
   P.dead=false;P.hidden=false;P.sat=false;$('#deadov').classList.remove('on');LST.g.visible=false;stopCine();
   document.exitPointerLock&&document.exitPointerLock();
   const st=m.stats||{},E={A:'ENDING A: ESCAPE',B:'ENDING B: THE WRONG SCREENING',C:'ENDING C: THE EXTRA SCENE',X:'THE SCREENING IS OVER'};
@@ -3233,7 +3289,7 @@ function voiceUpdate(dt){
   Voice.level=Math.sqrt(s/Voice.buf.length);
   if(phase==='game'&&!P.dead&&!Voice.muted&&Voice.level>(S.yell||.16)){Voice.yT=(Voice.yT||0)-dt;if(Voice.yT<=0){Voice.yT=2.6;send({t:'yell',l:clamp((Voice.level-(S.yell||.16))/.35,0,1)});}}else Voice.yT=Math.min(0,(Voice.yT||0));
   let want=false;
-  if(!Voice.muted){if(S.micMode==='ptt')want=Voice.ptt;else if(S.micMode==='vad'){if(Voice.level>S.vad)Voice.hold=.45;Voice.hold-=dt;want=Voice.hold>0;}}
+  if(!Voice.muted){if(Voice.force||Voice.latch)want=true;else if(S.micMode==='ptt')want=Voice.ptt;else if(S.micMode==='vad'){if(Voice.level>S.vad)Voice.hold=.45;Voice.hold-=dt;want=Voice.hold>0;}}
   if(want!==Voice.open){Voice.open=want;Voice.gate.gain.setTargetAtTime(want?1:0,AC.currentTime,.02);}
   if(want&&Voice.level>.012)Voice.talkHold=.3;Voice.talkHold-=dt;
   const talk=want&&Voice.talkHold>0;if(talk!==Voice.talk){Voice.talk=talk;sendTk(talk);}
@@ -3380,18 +3436,25 @@ function clearJoy(){$('#joyK').style.transform='';for(const c of['KeyW','KeyS','
   btn('#tE',()=>{if(phase==='pre'||phase==='game')interact();});
   btn('#tF',()=>{if(phase==='game'&&!P.dead){P.fl=!P.fl;sfx('click',P.x,P.z,1);}});
   btn('#tG',()=>{if(phase==='game'&&!P.dead)send({t:'throw',yaw:P.yaw});});
-  btn('#tJ',()=>{keys.Space=true;});
+  btn('#tJ',()=>{keys.Space=true;},()=>{if(P.dead)keys.Space=false;});
   btn('#tS',()=>{keys.ShiftRight=!keys.ShiftRight;$('#tS').classList.toggle('on',!!keys.ShiftRight);});
   btn('#tC',()=>{keys.KeyC=!keys.KeyC;$('#tC').classList.toggle('on',!!keys.KeyC);});
   btn('#tV',()=>{const i=(VIEWS.indexOf(P.view)+1)%3;P.view=S.view=VIEWS[i];save();toast(VIEWN[P.view]);});
   btn('#tT',()=>{openChat();});
-  btn('#tM',()=>{Voice.ptt=true;if(!Voice.on)voiceEnable();},()=>{Voice.ptt=false;});
+  btn('#tMic',()=>{$('#micG').classList.toggle('open');$('#tMic').classList.toggle('on',$('#micG').classList.contains('open'));});
+  btn('#tTalk',()=>{if(!Voice.on)voiceEnable();Voice.force=true;},()=>{Voice.force=false;});
+  btn('#tLock',()=>{if(!Voice.on)voiceEnable();Voice.latch=!Voice.latch;$('#tLock').classList.toggle('on',Voice.latch);$('#tLock').textContent=Voice.latch?'LIVE':'OPEN';});
+  btn('#tMute',()=>{toggleMute();$('#tMute').textContent=Voice.muted?'UNMUTE':'MUTE';});
+  btn('#tX',()=>{if(P.dead)toggleFree();});
+  $('#chat').addEventListener('pointerdown',e=>{if(S.touch&&playing()&&!chatOpen){e.preventDefault();openChat();}});
   btn('#tP',()=>{if(phase==='replay'){exitReplay();return;}paused=true;showScreen('pause');});
 }
 function touchShow(){
   const on=S.touch&&(phase==='pre'||phase==='film'||phase==='trans'||phase==='game'||phase==='replay')&&!paused&&!$('#card').classList.contains('on')&&!$('#peek').classList.contains('on');
   $('#touch').style.display=on?'block':'none';
   $('#touch').classList.toggle('replay',phase==='replay');
+  $('#touch').classList.toggle('dead',!!P.dead);
+  $('#chat').style.pointerEvents=(S.touch&&on)?'auto':'';
 }
 $('#bCtl').onclick=()=>{S.touch=!S.touch;save();refreshCtl();toast(S.touch?'Touch controls on: joystick, drag to look, buttons on screen.':'Keyboard and mouse controls on.');};
 refreshCtl();
@@ -3555,6 +3618,10 @@ $('#prevBox').addEventListener('pointerdown',e=>{prevDrag=true;prevAuto=false;e.
 $('#prevBox').addEventListener('pointermove',e=>{if(prevDrag)prevYaw+=e.movementX*.012;});
 addEventListener('pointerup',()=>{prevDrag=false;});
 let specNext=false;
+function toggleFree(){
+  if(!GSP.free){GSP.free=true;GSP.x=cam.position.x;GSP.y=cam.position.y;GSP.z=cam.position.z;toast('Ghost mode: fly through walls. F to follow players.');}
+  else{const al=order.filter(i=>i!==myId&&R[i]&&!R[i].dead);if(al.length){GSP.free=false;specId=null;specNext=false;toast('Following players. F to float free.');}else toast('No one left to follow.');}
+}
 
 /* ------------------------------ input -------------------------------- */
 const typing=e=>{const t=e.target;return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT');};
@@ -3574,6 +3641,7 @@ addEventListener('keydown',e=>{if(e.code==='F9'){e.preventDefault();S.dbg=!S.dbg
   keys[e.code]=true;if(e.code==='Space')e.preventDefault();
   if(e.code==='KeyV'&&e.code!==S.ptt&&!e.repeat){const i=(VIEWS.indexOf(P.view)+1)%3;P.view=S.view=VIEWS[i];save();toast(VIEWN[P.view]);}
   if(e.code==='KeyE'&&!e.repeat)interact();
+  if(e.code==='KeyF'&&!e.repeat&&phase==='game'&&P.dead&&!SC.on){toggleFree();}
   if(e.code==='KeyF'&&!e.repeat&&phase==='game'&&!P.dead){P.fl=!P.fl;sfx('click',P.x,P.z,1);}
   if(e.code==='KeyG'&&!e.repeat&&phase==='game'&&!P.dead)send({t:'throw',yaw:P.yaw});
 });
@@ -3600,6 +3668,16 @@ canvas.addEventListener('click',()=>{if(playing()&&phase!=='end'&&!S.touch&&!loc
 const dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:6px;top:6px;z-index:99;background:rgba(0,0,0,.7);color:#8f8;font:11px monospace;padding:4px 6px;white-space:pre;display:none;pointer-events:none';document.body.appendChild(dbgEl);
 const clock=new THREE.Clock();let netT=0,hudT=0,t=0,lastDec=-1,lastDim=-1;
 function localStep(dt){
+  if(P.dead&&!SC.on&&phase==='game'&&GSP.free&&(locked||S.touch)&&!chatOpen&&!paused){
+    const fx=-Math.sin(P.yaw)*Math.cos(P.pitch),fz=-Math.cos(P.yaw)*Math.cos(P.pitch),fy=Math.sin(P.pitch);
+    const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0),u=(keys.Space?1:0)-(keys.KeyC?1:0);
+    const sp=(keys.ShiftLeft||keys.ShiftRight)?9:4.2;
+    GSP.x=clamp(GSP.x+(fx*f+Math.cos(P.yaw)*s)*sp*dt,-80,80);
+    GSP.z=clamp(GSP.z+(fz*f-Math.sin(P.yaw)*s)*sp*dt,-80,80);
+    GSP.y=clamp(GSP.y+(fy*f+u)*sp*dt,.3,7);
+    P.spd=0;
+    return;
+  }
   const can=(phase==='pre'||phase==='game'||phase==='film')&&(locked||S.touch)&&!chatOpen&&!paused&&!P.dead&&!P.hidden&&!P.sat;
   const f=can?((keys.KeyW?1:0)-(keys.KeyS?1:0)):0,s=can?((keys.KeyD?1:0)-(keys.KeyA?1:0)):0;
   P.crouch=can&&!!keys.KeyC;
@@ -3625,7 +3703,11 @@ function updateCamera(dt){
   if(P.dead&&!SC.on){
     const alive=order.filter(i=>i!==myId&&R[i]&&!R[i].dead);
     if(specNext||!specId||!R[specId]||R[specId].dead){specId=alive.length?alive[(Math.max(0,alive.indexOf(specId))+(specNext?1:0))%alive.length]:null;specNext=false;}
-    const r=R[specId];if(r){x=r.av.root.position.x;z=r.av.root.position.z;yaw=r.yaw;pitch=r.pitch;eye=r.a===3?1.15:1.62;}
+    if(!specId&&!GSP.free){GSP.free=true;GSP.x=P.x;GSP.z=P.z;GSP.y=1.6;}
+    const r=R[specId];
+    if(GSP.free){x=GSP.x;z=GSP.z;eye=GSP.y;yaw=P.yaw;pitch=P.pitch;}
+    else if(r){x=r.av.root.position.x;z=r.av.root.position.z;yaw=r.yaw;pitch=r.pitch;eye=r.a===3?1.15:1.62;}
+    view='fp';
   }
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
   const bob=S.bob?Math.sin(P.bobT)*.035*(P.spd/3):0;
@@ -3722,7 +3804,7 @@ function frame(){
     updateListener(dt,t);cineUpdate(dt);updateCorpses(dt);
     if(LST.s===8&&LST.g.visible){FS.chT=(FS.chT||0)-dt;if(FS.chT<=0){FS.chT=.45+Math.random()*.5;chomp(LST.x,LST.z,clamp(1.2-Math.hypot(LST.x-P.x,LST.z-P.z)/25,.15,1));}}
     if(evFigT>0){evFigT-=dt;if(evFigT<=0)EVF.g.visible=false;}
-    updateCamera(dt);scareUpdate(dt);
+    updateCamera(dt);scareUpdate(dt);updateGhosts(dt,t);{const gf=document.getElementById('ghostfx');if(gf)gf.style.display=(P.dead&&!SC.on&&phase==='game')?'block':'none';}
     // hint
     hudT+=dt;
     const nr=phase==='pre'||phase==='game'?nearest():null;
