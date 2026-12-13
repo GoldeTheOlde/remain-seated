@@ -1468,17 +1468,17 @@ input[type=range]{width:180px;accent-color:#a8323d}
 #touch{position:fixed;inset:0;z-index:13;display:none;touch-action:none;-webkit-user-select:none;pointer-events:none}
 #touch *{touch-action:none;-webkit-tap-highlight-color:transparent}
 #tlook{position:absolute;left:38%;right:0;top:0;bottom:0;pointer-events:auto}
-#joy{position:absolute;left:22px;bottom:26px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);pointer-events:auto}
+#jz{position:absolute;left:0;top:70px;bottom:0;width:38%;pointer-events:auto}#joy{position:absolute;left:22px;bottom:26px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);pointer-events:none;box-sizing:border-box}#joy.dn{background:rgba(255,255,255,.14)}.ja{position:absolute;width:10px;height:10px;border:solid rgba(255,255,255,.5);border-width:0 3px 3px 0}.ja.u{left:calc(50% - 5px);top:10px;transform:rotate(-135deg)}.ja.d{left:calc(50% - 5px);bottom:10px;transform:rotate(45deg)}.ja.l{top:calc(50% - 5px);left:10px;transform:rotate(135deg)}.ja.r{top:calc(50% - 5px);right:10px;transform:rotate(-45deg)}.tb svg{width:60%;height:60%}#tE svg{width:62%;height:62%}#tLock .lc,#tLock.on .lo{display:none}#tLock.on .lc{display:inline}#tMute.on{color:#ff7a7a}
 #joyK{position:absolute;left:50px;top:50px;width:50px;height:50px;border-radius:50%;background:rgba(220,200,170,.45);border:2px solid rgba(255,255,255,.4)}
 .tb{position:absolute;width:58px;height:58px;border-radius:50%;background:rgba(20,8,10,.6);border:2px solid rgba(220,200,170,.45);color:#e6dccb;font:700 16px system-ui;display:flex;align-items:center;justify-content:center;pointer-events:auto;padding:0}
 .tb.dn,.tb.on{background:rgba(150,30,40,.75)}
 #tE{right:24px;bottom:34px;width:76px;height:76px;font-size:22px}
 #tF{right:114px;bottom:26px}#tG{right:24px;bottom:124px}#tC{right:104px;bottom:96px}#tJ{right:194px;bottom:60px}#tS{right:194px;bottom:140px}#tV{right:24px;bottom:196px}
-#tT{left:14px;top:14px;width:auto;padding:0 14px;border-radius:24px}#tP{right:14px;top:14px}
+#tT{left:14px;top:14px}#tP{right:14px;top:14px}
 #ghostfx{position:fixed;inset:0;pointer-events:none;display:none;z-index:3;background:radial-gradient(ellipse at center,rgba(120,180,255,.05) 40%,rgba(40,80,160,.45) 100%);mix-blend-mode:screen;filter:saturate(.6)}
 #micG{position:absolute;left:96px;top:14px;display:flex;gap:8px;align-items:center;pointer-events:auto}
 #micP{display:none;gap:8px}#micG.open #micP{display:flex}
-#micG .tb{position:static;width:auto;min-width:48px;padding:0 12px}
+#micG .tb{position:static}
 #tX{display:none;right:14px;top:74px}#touch.dead #tX{display:block}
 #touch.replay .tb:not(#tP),#touch.replay #joy{display:none}
 @media(max-width:900px){#lobby{overflow:auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;pointer-events:auto!important}#lobby .panel{position:static!important;width:94vw!important;margin:8px auto!important;max-height:none!important}#prevBox{position:static!important;width:62vw!important;height:38vh!important;margin:0 auto!important;flex:none}.pfrow{min-width:0}}
@@ -1577,9 +1577,9 @@ input[type=range]{width:180px;accent-color:#a8323d}
 <filter id="cbD"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter>
 <filter id="cbT"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"/></filter>
 </defs></svg>
-<div id="touch"><div id="tlook"></div><div id="joy"><div id="joyK"></div></div>
-<button class="tb" id="tE">E</button><button class="tb" id="tF">F</button><button class="tb" id="tG">G</button><button class="tb" id="tC">C</button><button class="tb" id="tJ">JUMP</button><button class="tb" id="tS">RUN</button><button class="tb" id="tV">V</button>
-<button class="tb" id="tT">CHAT</button><div id="micG"><button class="tb" id="tMic">MIC</button><div id="micP"><button class="tb" id="tTalk">HOLD</button><button class="tb" id="tLock">OPEN</button><button class="tb" id="tMute">MUTE</button></div></div><button class="tb" id="tX">FREE</button><button class="tb" id="tP">II</button></div>
+<div id="touch"><div id="tlook"></div><div id="jz"></div><div id="joy"><div id="joyK"></div><i class="ja u"></i><i class="ja d"></i><i class="ja l"></i><i class="ja r"></i></div>
+<button class="tb" id="tE"></button><button class="tb" id="tF"></button><button class="tb" id="tG"></button><button class="tb" id="tC"></button><button class="tb" id="tJ"></button><button class="tb" id="tS"></button><button class="tb" id="tV"></button>
+<button class="tb" id="tT"></button><div id="micG"><button class="tb" id="tMic"></button><div id="micP"><button class="tb" id="tTalk"></button><button class="tb" id="tLock"></button><button class="tb" id="tMute"></button></div></div><button class="tb" id="tX"></button><button class="tb" id="tP"></button></div>
 <div id="toast"></div>
 
 <script type="module">
@@ -3417,21 +3417,37 @@ function refreshCtl(){const b=$('#bCtl');if(b)b.querySelector('span').textConten
 const TCH={joy:null,look:null,jx:0,jy:0};
 function tkey(c,v){keys[c]=v;}
 function setJoy(dx,dy){
-  const m=Math.hypot(dx,dy),mx=56,k=m>mx?mx/m:1;dx*=k;dy*=k;
+  const m=Math.hypot(dx,dy),mx=60,k=m>mx?mx/m:1;dx*=k;dy*=k;
   $('#joyK').style.transform='translate('+dx+'px,'+dy+'px)';
-  const nx=dx/mx,ny=dy/mx;
-  tkey('KeyW',ny<-.3);tkey('KeyS',ny>.3);tkey('KeyA',nx<-.3);tkey('KeyD',nx>.3);tkey('ShiftLeft',ny<-.92);
+  let nx=dx/mx,ny=dy/mx;const l=Math.hypot(nx,ny);
+  if(l<.15){nx=0;ny=0;}else{const q=(l-.15)/.85/l;nx*=q;ny*=q;}
+  TCH.jx=nx;TCH.jy=ny;tkey('ShiftLeft',ny<-.95);
 }
-function clearJoy(){$('#joyK').style.transform='';for(const c of['KeyW','KeyS','KeyA','KeyD','ShiftLeft'])keys[c]=false;}
+function clearJoy(){$('#joyK').style.transform='';TCH.jx=0;TCH.jy=0;keys.ShiftLeft=false;}
 {
-  const joy=$('#joy'),look=$('#tlook');let jo=null;
-  joy.addEventListener('pointerdown',e=>{e.preventDefault();TCH.joy=e.pointerId;const r=joy.getBoundingClientRect();jo=[r.left+r.width/2,r.top+r.height/2];setJoy(e.clientX-jo[0],e.clientY-jo[1]);joy.setPointerCapture(e.pointerId);});
-  joy.addEventListener('pointermove',e=>{if(e.pointerId===TCH.joy&&jo)setJoy(e.clientX-jo[0],e.clientY-jo[1]);});
-  const jend=e=>{if(e.pointerId===TCH.joy){TCH.joy=null;clearJoy();}};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+  const jz=$('#jz'),joy=$('#joy'),look=$('#tlook');let jo=null;
+  jz.addEventListener('pointerdown',e=>{if(TCH.joy!==null)return;e.preventDefault();TCH.joy=e.pointerId;jo=[e.clientX,e.clientY];joy.style.left=(e.clientX-75)+'px';joy.style.top=(e.clientY-75)+'px';joy.style.bottom='auto';joy.classList.add('dn');setJoy(0,0);try{jz.setPointerCapture(e.pointerId);}catch(_){}});
+  jz.addEventListener('pointermove',e=>{if(e.pointerId===TCH.joy&&jo)setJoy(e.clientX-jo[0],e.clientY-jo[1]);});
+  const jend=e=>{if(e.pointerId===TCH.joy){TCH.joy=null;jo=null;clearJoy();joy.classList.remove('dn');joy.style.left='';joy.style.top='';joy.style.bottom='';}};jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
   let lx=0,ly=0;
   look.addEventListener('pointerdown',e=>{e.preventDefault();TCH.look=e.pointerId;lx=e.clientX;ly=e.clientY;look.setPointerCapture(e.pointerId);});
   look.addEventListener('pointermove',e=>{if(e.pointerId!==TCH.look||chatOpen||paused)return;P.yaw-=(e.clientX-lx)*.005*S.sens;P.pitch=clamp(P.pitch-(e.clientY-ly)*.005*S.sens,-1.45,1.45);lx=e.clientX;ly=e.clientY;});
   const lend=e=>{if(e.pointerId===TCH.look)TCH.look=null;};look.addEventListener('pointerup',lend);look.addEventListener('pointercancel',lend);
+  const IC={tE:'<path d="M9 11V5a1.5 1.5 0 013 0v5m0 0V4a1.5 1.5 0 013 0v7m0-3a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-1a6 6 0 01-5-3l-3-5a1.5 1.5 0 012.5-1.5L9 15"/>',
+tF:'<path d="M8 3h8l-1 5H9z"/><path d="M9 8h6v12a1 1 0 01-1 1h-4a1 1 0 01-1-1z"/><path d="M12 11v3M4 3l2 1.5M20 3l-2 1.5M12 1v1"/>',
+tG:'<rect x="3" y="12" width="7" height="9" rx="1.5"/><path d="M3 15h7M13 14c2-7 5-9 8-8M21 6l-3-.5M21 6l-1 3"/>',
+tC:'<circle cx="9" cy="6" r="2"/><path d="M9 9v5l-3 4M9 14l5 4M9 10l5 1M19 8v8M17 14l2 2 2-2"/>',
+tJ:'<path d="M12 19V5M6 11l6-6 6 6M8 22h8"/>',
+tS:'<path d="M6 18l6-6 6 6M6 11l6-6 6 6"/>',
+tV:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+tT:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+tMic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+tTalk:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M2 8v4M22 8v4"/>',
+tLock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path class="lo" d="M8 11V8a4 4 0 017.5-2"/><path class="lc" d="M8 11V8a4 4 0 018 0v3"/>',
+tMute:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M3 3l18 18"/>',
+tX:'<path d="M5 21V10a7 7 0 0114 0v11l-3-2-2 2-2-2-2 2-2-2z"/><circle cx="10" cy="11" r="1"/><circle cx="14" cy="11" r="1"/>',
+tP:'<path d="M8 5v14M16 5v14"/>'};
+  for(const id in IC){const el=$('#'+id);if(el)el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[id]+'</svg>';}
   const btn=(id,fn,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('dn');fn();});const u=()=>{b.classList.remove('dn');if(up)up();};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('pointerleave',u);};
   btn('#tE',()=>{if(phase==='pre'||phase==='game')interact();});
   btn('#tF',()=>{if(phase==='game'&&!P.dead){P.fl=!P.fl;sfx('click',P.x,P.z,1);}});
@@ -3443,8 +3459,8 @@ function clearJoy(){$('#joyK').style.transform='';for(const c of['KeyW','KeyS','
   btn('#tT',()=>{openChat();});
   btn('#tMic',()=>{$('#micG').classList.toggle('open');$('#tMic').classList.toggle('on',$('#micG').classList.contains('open'));});
   btn('#tTalk',()=>{if(!Voice.on)voiceEnable();Voice.force=true;},()=>{Voice.force=false;});
-  btn('#tLock',()=>{if(!Voice.on)voiceEnable();Voice.latch=!Voice.latch;$('#tLock').classList.toggle('on',Voice.latch);$('#tLock').textContent=Voice.latch?'LIVE':'OPEN';});
-  btn('#tMute',()=>{toggleMute();$('#tMute').textContent=Voice.muted?'UNMUTE':'MUTE';});
+  btn('#tLock',()=>{if(!Voice.on)voiceEnable();Voice.latch=!Voice.latch;$('#tLock').classList.toggle('on',Voice.latch);});
+  btn('#tMute',()=>{toggleMute();$('#tMute').classList.toggle('on',!!Voice.muted);});
   btn('#tX',()=>{if(P.dead)toggleFree();});
   $('#chat').addEventListener('pointerdown',e=>{if(S.touch&&playing()&&!chatOpen){e.preventDefault();openChat();}});
   btn('#tP',()=>{if(phase==='replay'){exitReplay();return;}paused=true;showScreen('pause');});
@@ -3679,18 +3695,18 @@ function localStep(dt){
     return;
   }
   const can=(phase==='pre'||phase==='game'||phase==='film')&&(locked||S.touch)&&!chatOpen&&!paused&&!P.dead&&!P.hidden&&!P.sat;
-  const f=can?((keys.KeyW?1:0)-(keys.KeyS?1:0)):0,s=can?((keys.KeyD?1:0)-(keys.KeyA?1:0)):0;
+  const f=can?Math.max(-1,Math.min(1,(keys.KeyW?1:0)-(keys.KeyS?1:0)-TCH.jy)):0,s=can?Math.max(-1,Math.min(1,(keys.KeyD?1:0)-(keys.KeyA?1:0)+TCH.jx)):0;
   P.crouch=can&&!!keys.KeyC;
   const sprint=can&&(keys.ShiftLeft||keys.ShiftRight)&&f>0&&!P.crouch;
   if(can&&keys.Space&&!P.air&&!P.crouch){P.vy=4.3;P.air=true;keys.Space=false;sfx('click',P.x,P.z,.6);}
   if(P.air){P.vy-=12*dt;P.jy+=P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0;P.air=false;footstep(P.x,P.z,.9);}}
   const sp=P.crouch?1.5:sprint?5.6:3.2;
   let vx=0,vz=0;
-  if(f||s){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);vx=fx*f+rx*s;vz=fz*f+rz*s;const l=Math.hypot(vx,vz);vx/=l;vz/=l;}
+  if(f||s){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);vx=fx*f+rx*s;vz=fz*f+rz*s;const l=Math.hypot(vx,vz);if(l>1){vx/=l;vz/=l;}}
   const nx=P.x+vx*sp*dt,nz=P.z+vz*sp*dt;
   if(WORLD.inside(nx,P.z,doors,.3))P.x=nx;
   if(WORLD.inside(P.x,nz,doors,.3))P.z=nz;
-  const moved=Math.hypot(vx,vz)>0;
+  const moved=Math.hypot(vx,vz)>.05;
   P.spd=damp(P.spd,moved?sp:0,12,dt);
   P.interactT=Math.max(0,P.interactT-dt);
   P.a=P.sat?3:P.hidden?5:P.air?2:P.interactT>0&&!moved?4:P.crouch?3:moved?(sprint?2:1):0;
