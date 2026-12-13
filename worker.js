@@ -2646,12 +2646,21 @@ function chomp(x,z,v){sfx('crunch',x,z,v);setTimeout(()=>sfx('wet',x,z,v*.8),90)
 function scareInit(){
   if(SC.ent||!ENT.geo)return;
   const g=new THREE.Group(),v={g,s:5,ph:0,head:null};entAttach(v);
-  g.traverse(o=>{if(o.isSkinnedMesh){o.material=ENT.mat.clone();o.material.emissive.setHex(0x3a0c08);o.renderOrder=50;}});
+  g.traverse(o=>{if(o.isSkinnedMesh){o.material=ENT.mat.clone();o.material.emissive.setHex(0x6a2418);o.material.emissiveIntensity=.8;o.renderOrder=50;}});
   g.rotation.y=Math.PI;g.visible=false;g.frustumCulled=false;cam.add(g);SC.ent=v;
+}
+function scareFallback(){
+  if(SC.fb)return;
+  const g=new THREE.Group(),skin=new THREE.MeshBasicMaterial({color:0x8a7a6e}),blk=new THREE.MeshBasicMaterial({color:0x050000}),red=new THREE.MeshBasicMaterial({color:0x7a0a0a});
+  const sk=new THREE.Mesh(new THREE.SphereGeometry(.45,24,18),skin);sk.scale.set(.85,1.15,.9);g.add(sk);
+  for(const sx of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),blk);e.position.set(sx*.17,.12,.38);e.scale.set(1,1.4,.6);g.add(e);}
+  const mo=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),red);mo.position.set(0,-.25,.34);mo.scale.set(1.2,1.5,.5);g.add(mo);
+  const jaw=new THREE.Mesh(new THREE.BoxGeometry(.32,.2,.1),blk);jaw.position.set(0,-.32,.4);g.add(jaw);
+  g.visible=false;g.frustumCulled=false;cam.add(g);SC.fb={g,jaw};
 }
 function scareStart(){
   SC.on=true;SC.t=0;SC.ev={};scareInit();
-  if(SC.ent)SC.ent.g.visible=true;
+  if(SC.ent)SC.ent.g.visible=true;else{scareFallback();SC.fb.g.visible=true;}
   const el=$('#bite');if(el){el.style.opacity=0;}
 }
 function scareUpdate(dt){
@@ -2668,15 +2677,18 @@ function scareUpdate(dt){
   if(t>=2.9&&!SC.ev.c2){SC.ev.c2=1;chomp(null,0,.55);}
   if(t>=3.5&&!SC.ev.c3){SC.ev.c3=1;chomp(null,0,.4);}
   const el=$('#bite');if(el&&t>2.0)el.style.opacity=Math.max(0,.95-(t-2.0)*1.6);
+  if(!SC.ent){scareInit();if(SC.ent){SC.ent.g.visible=true;if(SC.fb)SC.fb.g.visible=false;}}
+  if(SC.fb&&!SC.ent){const f=SC.fb;f.g.visible=true;f.g.position.set(0,0,-dist-.1);f.g.scale.setScalar(1.15);f.jaw.position.y=-.32-(t<2?.1+.06*Math.sin(t*40):0);SC.light.intensity=black<1?6:0;}
   const v=SC.ent;
   if(v){v.g.position.set(0,-2.2,-dist+.17);v.s=5;v.ph+=dt*20;entPose(v,dt,true);
     const b=v.ent.b;b.hips.rotation.set(0,0,0);b.sp1.rotation.set(0,0,0);b.sp2.rotation.set(0,0,0);b.chest.rotation.set(0,0,0);
     const sh=Math.sin(t*47);b.neck.rotation.set(-.1+sh*.04,sh*.06,sh*.05);b.head.rotation.set(-.12+.1*Math.sin(t*33),Math.sin(t*39)*.08,Math.sin(t*51)*.07);
     b.jaw.rotation.x=t<2.0?.55+.1*Math.sin(t*40):lerp(.55,0,clamp((t-2)/.2,0,1));
+    v.g.updateMatrixWorld(true);{const hw=new THREE.Vector3();b.head.getWorldPosition(hw);cam.updateMatrixWorld(true);const hl=cam.worldToLocal(hw);v.g.position.x-=hl.x;v.g.position.y-=hl.y-.06;v.g.updateMatrixWorld(true);}
     SC.light.intensity=black<1?14:0;}
   cam.rotation.z+=Math.sin(t*61)*shake;cam.rotation.x+=Math.sin(t*53)*shake*.6;cam.position.y+=Math.sin(t*47)*shake*.5;
   fx.uniforms.fade.value=black;fx.uniforms.fadeCol.value.set(0,0,0);fx.uniforms.glitch.value=gl;
-  if(t>=4.2){SC.on=false;if(v)v.g.visible=false;SC.light.intensity=0;$('#deadov').classList.add('on');const el2=$('#bite');if(el2)el2.style.opacity=0;}
+  if(t>=4.2){SC.on=false;if(v)v.g.visible=false;if(SC.fb)SC.fb.g.visible=false;SC.light.intensity=0;$('#deadov').classList.add('on');const el2=$('#bite');if(el2)el2.style.opacity=0;}
 }
 /* corpses */
 const CORPSES={};
@@ -3087,7 +3099,7 @@ function setPlayers(arr,sat){
   for(const s of arr){const r=R[s.id];if(!r)continue;r.dead=false;r.hidden=false;r.ready=false;r.tx=s.x;r.tz=s.z;r.av.root.position.set(s.x,0,s.z);r.yaw=r.tyaw=s.yaw;r.sat=!!sat;
     if(s.id===myId){P.x=s.x;P.z=s.z;P.sat=!!sat;P.dead=false;P.hidden=false;}}
 }
-function onPhase(m){clearCorpses();clearGhosts();GSP.free=false;SC.on=false;if(SC.ent){SC.ent.g.visible=false;SC.light.intensity=0;}
+function onPhase(m){clearCorpses();clearGhosts();GSP.free=false;SC.on=false;if(SC.fb)SC.fb.g.visible=false;if(SC.ent){SC.ent.g.visible=false;SC.light.intensity=0;}
   syncClock(m.now);cfg=m.cfg||cfg;phStart=m.start;phLen=m.len||0;
   if(m.ds)applyDS(m.ds);
   const prev=phase;phase=m.phase;paused=false;
