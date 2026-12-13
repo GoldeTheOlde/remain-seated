@@ -2671,20 +2671,24 @@ function scareUpdate(dt){
   else if(t<2.0){dist=.5+Math.sin(t*28)*.012;shake=.03*calm;gl=.5*calm;}
   else if(t<2.25){const k=(t-2)/.25;dist=lerp(.5,.14,k*k);shake=.07*calm;gl=.9*calm;}
   else{dist=.14;black=clamp((t-2.22)/.1,0,1);}
-  if(t>=.2&&!SC.ev.s){SC.ev.s=1;shriek(null,0,1);}
-  if(t>=2.0&&!SC.ev.b){SC.ev.b=1;sfx('hit',null,0,1);chomp(null,0,1.4);const el=$('#bite');if(el){el.style.opacity=.95;}}
-  if(t>=2.4&&!SC.ev.c1){SC.ev.c1=1;chomp(null,0,.7);}
-  if(t>=2.9&&!SC.ev.c2){SC.ev.c2=1;chomp(null,0,.55);}
-  if(t>=3.5&&!SC.ev.c3){SC.ev.c3=1;chomp(null,0,.4);}
+  const _q=(f)=>{try{f();}catch(e){SC.err=String(e&&e.message||e);}};
+  _q(()=>{if(t>=.2&&!SC.ev.s){SC.ev.s=1;shriek(null,0,1);}});
+  _q(()=>{if(t>=2.0&&!SC.ev.b){SC.ev.b=1;sfx('hit',null,0,1);chomp(null,0,1.4);const el=$('#bite');if(el){el.style.opacity=.95;}}});
+  _q(()=>{if(t>=2.4&&!SC.ev.c1){SC.ev.c1=1;chomp(null,0,.7);}});
+  _q(()=>{if(t>=2.9&&!SC.ev.c2){SC.ev.c2=1;chomp(null,0,.55);}});
+  _q(()=>{if(t>=3.5&&!SC.ev.c3){SC.ev.c3=1;chomp(null,0,.4);}});
   const el=$('#bite');if(el&&t>2.0)el.style.opacity=Math.max(0,.95-(t-2.0)*1.6);
   if(!SC.ent){scareInit();if(SC.ent){SC.ent.g.visible=true;if(SC.fb)SC.fb.g.visible=false;}}
   if(SC.fb&&!SC.ent){const f=SC.fb;f.g.visible=true;f.g.position.set(0,0,-dist-.1);f.g.scale.setScalar(1.15);f.jaw.position.y=-.32-(t<2?.1+.06*Math.sin(t*40):0);SC.light.intensity=black<1?6:0;}
   const v=SC.ent;
-  if(v){v.g.position.set(0,-2.2,-dist+.17);v.s=5;v.ph+=dt*20;entPose(v,dt,true);
+  if(v){v.g.position.set(0,-2.0,-dist+.17);v.g.rotation.x=0;v.s=5;v.ph+=dt*20;
+    try{entPose(v,dt,true);}catch(e){SC.err=String(e&&e.message||e);}
+    try{
     const b=v.ent.b;b.hips.rotation.set(0,0,0);b.sp1.rotation.set(0,0,0);b.sp2.rotation.set(0,0,0);b.chest.rotation.set(0,0,0);
     const sh=Math.sin(t*47);b.neck.rotation.set(-.1+sh*.04,sh*.06,sh*.05);b.head.rotation.set(-.12+.1*Math.sin(t*33),Math.sin(t*39)*.08,Math.sin(t*51)*.07);
     b.jaw.rotation.x=t<2.0?.55+.1*Math.sin(t*40):lerp(.55,0,clamp((t-2)/.2,0,1));
     v.g.updateMatrixWorld(true);{const hw=new THREE.Vector3();b.head.getWorldPosition(hw);cam.updateMatrixWorld(true);const hl=cam.worldToLocal(hw);v.g.position.x-=hl.x;v.g.position.y-=hl.y-.06;v.g.updateMatrixWorld(true);}
+    }catch(e){SC.err=String(e&&e.message||e);}
     SC.light.intensity=black<1?14:0;}
   cam.rotation.z+=Math.sin(t*61)*shake;cam.rotation.x+=Math.sin(t*53)*shake*.6;cam.position.y+=Math.sin(t*47)*shake*.5;
   fx.uniforms.fade.value=black;fx.uniforms.fadeCol.value.set(0,0,0);fx.uniforms.glitch.value=gl;
@@ -3790,7 +3794,7 @@ function frame(){
   else if(phase==='lobby'||phase==='connecting'||phase==='menu'){screenMat.uniforms.mode.value=1;screenMat.uniforms.fade.value=0;cardOverlay(['THE LAST SCREENING','Now showing'],'#d8d0c0');}
   else if(phase==='game'){screenMat.uniforms.mode.value=2;screenMat.uniforms.fade.value=.55+(Math.sin(t*3)>.9?-.4:0);screenMat.uniforms.glitch.value=0;}
   else if(phase==='end'){screenMat.uniforms.mode.value=2;screenMat.uniforms.fade.value=.5;}
-  if(S.dbg)dbgEl.textContent='phase '+phase+'  tf '+tf.toFixed(1)+'\nscreen mode '+screenMat.uniforms.mode.value+' fade '+screenMat.uniforms.fade.value.toFixed(2)+'\nfilm target '+(filmByte?'8-bit':'half-float')+' zero-reads '+filmZero+' blackfallback '+!!FS.filmBlack+'\nfcam '+fcam.position.x.toFixed(1)+','+fcam.position.y.toFixed(1)+','+fcam.position.z.toFixed(1)+'\nfps '+(1/Math.max(dt,.001)).toFixed(0)+' sat '+P.sat;
+  if(S.dbg)dbgEl.textContent='scare '+(SC.on?SC.t.toFixed(1):'off')+' err '+(SC.err||'-')+' ent '+(SC.ent?1:0)+'\nphase '+phase+'  tf '+tf.toFixed(1)+'\nscreen mode '+screenMat.uniforms.mode.value+' fade '+screenMat.uniforms.fade.value.toFixed(2)+'\nfilm target '+(filmByte?'8-bit':'half-float')+' zero-reads '+filmZero+' blackfallback '+!!FS.filmBlack+'\nfcam '+fcam.position.x.toFixed(1)+','+fcam.position.y.toFixed(1)+','+fcam.position.z.toFixed(1)+'\nfps '+(1/Math.max(dt,.001)).toFixed(0)+' sat '+P.sat;
   if(phase!=='film'&&phase!=='replay'&&filmBus&&AC)filmBus.gain.setTargetAtTime(1,AC.currentTime,.1);
   const beamOn=phase==='film'||phase==='replay'||phase==='pre'||phase==='lobby'||(phase==='trans'&&phaseT()<9);
   beam.visible=beamOn;dustPts.visible=beamOn;beamMat.uniforms.k.value=phase==='film'?1:.5;spot.intensity=beamOn?2600:0;
