@@ -2675,6 +2675,11 @@ function scareFallback(){
   const jaw=new THREE.Mesh(new THREE.BoxGeometry(.32,.2,.1),blk);jaw.position.set(0,-.32,.4);g.add(jaw);
   g.visible=false;g.frustumCulled=false;cam.add(g);SC.fb={g,jaw};
 }
+function scareAbort(){
+  SC.on=false;if(SC.ent)SC.ent.g.visible=false;if(SC.fb)SC.fb.g.visible=false;SC.light.intensity=0;
+  for(const id in CORPSES)CORPSES[id].g.visible=true;
+  const el=$('#bite');if(el)el.style.opacity=0;try{fx.uniforms.fade.value=0;fx.uniforms.glitch.value=0;}catch(e){}
+}
 function scareStart(){
   SC.on=true;SC.t=0;SC.ev={};scareInit();
   if(SC.ent)SC.ent.g.visible=true;else{scareFallback();SC.fb.g.visible=true;}
@@ -3164,7 +3169,7 @@ function toMenu(){
   document.exitPointerLock&&document.exitPointerLock();$('#hud').classList.remove('on');showScreen('menu');refreshMenuBtns();
 }
 function endGame(m){
-  clearCorpses();clearGhosts();GSP.free=false;phase='lobby';for(const p of m.players){const r=R[p.id];if(r){r.ready=false;r.dead=false;r.hidden=false;r.sat=false;}}
+  clearCorpses();clearGhosts();scareAbort();GSP.free=false;phase='lobby';for(const p of m.players){const r=R[p.id];if(r){r.ready=false;r.dead=false;r.hidden=false;r.sat=false;}}
   P.dead=false;P.hidden=false;P.sat=false;$('#deadov').classList.remove('on');LST.g.visible=false;stopCine();
   document.exitPointerLock&&document.exitPointerLock();
   const st=m.stats||{},E={A:'ENDING A: ESCAPE',B:'ENDING B: THE WRONG SCREENING',C:'ENDING C: THE EXTRA SCENE',X:'THE SCREENING IS OVER'};
@@ -3836,10 +3841,10 @@ function perfTick(raw){
       toast('Low frame rate: lowered graphics to keep it smooth.');}
   }
 }
-function frame(){
-  requestAnimationFrame(frame);
-  const raw=clock.getDelta();perfTick(raw);
-  const dt=Math.min(.05,raw);t+=dt;
+let FRAW=.016,FDT=.016;
+function frameInner(){
+  const raw=clock.getDelta();FRAW=raw;perfTick(raw);
+  const dt=Math.min(.05,raw);FDT=dt;t+=dt;
   fx.uniforms.time.value=t;beamMat.uniforms.t.value=t;screenMat.uniforms.time.value=t;
   setView();
   if(phase!=='trans'){fx.uniforms.glitch.value=0;fx.uniforms.fade.value=damp(fx.uniforms.fade.value,0,1.5,dt);}
@@ -3900,7 +3905,7 @@ function frame(){
     sf(()=>updateListener(dt,t));sf(()=>cineUpdate(dt));sf(()=>updateCorpses(dt));
     if(LST.s===8&&LST.g.visible){FS.chT=(FS.chT||0)-dt;if(FS.chT<=0){FS.chT=.45+Math.random()*.5;chomp(LST.x,LST.z,clamp(1.2-Math.hypot(LST.x-P.x,LST.z-P.z)/25,.15,1));}}
     if(evFigT>0){evFigT-=dt;if(evFigT<=0)EVF.g.visible=false;}
-    sf(()=>updateCamera(dt));sf(()=>scareUpdate(dt));sf(()=>updateGhosts(dt,t));{const gf=document.getElementById('ghostfx');if(gf)gf.style.display=(P.dead&&!SC.on&&phase==='game')?'block':'none';}
+    sf(()=>updateCamera(dt));sf(()=>updateGhosts(dt,t));{const gf=document.getElementById('ghostfx');if(gf)gf.style.display=(P.dead&&!SC.on&&phase==='game')?'block':'none';}
     // hint
     hudT+=dt;
     const nr=phase==='pre'||phase==='game'?nearest():null;
@@ -3933,9 +3938,17 @@ function frame(){
   if(capT>0){capT-=dt;if(capT<=0)$('#caps').style.opacity=0;}
   const showChat=chatOpen||histOpen||performance.now()-lastChatT<9000;
   $('#chat').classList.toggle('show',showChat);
-  voiceUpdate(dt);voice3D(dt);
-  composer.render();
-  if(phase==='lobby')renderPreview(dt,t);
+  sf(()=>voiceUpdate(dt));sf(()=>voice3D(dt));
+}
+function frame(){
+  requestAnimationFrame(frame);
+  try{frameInner();}catch(e){FERR.n++;FERR.msg=String(e&&e.stack?e.stack.split('\n').slice(0,2).join(' '):e).slice(0,160);}
+  try{
+    if(phase==='lobby'||phase==='menu'||phase==='connecting'){if(SC.on||(SC.ent&&SC.ent.g.visible)||(SC.fb&&SC.fb.g.visible))scareAbort();}
+    else scareUpdate(Math.min(.1,FRAW));
+  }catch(e){SC.err=String(e&&e.message||e);}
+  try{composer.render();}catch(e){FERR.n++;FERR.msg='render '+String(e&&e.message||e).slice(0,140);}
+  if(phase==='lobby')sf(()=>renderPreview(FDT,t));
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false;Voice.ptt=false;}});
 applySettings();refreshMicUI();renderChat();refreshMenuBtns();
